@@ -422,8 +422,8 @@ async function updateTrackingStatus(
 
 function getErrorStatus(errorBody) {
   return (
-    errorBody?.error?.status ||
     errorBody?.error?.details?.find((detail) => detail.errorCode)?.errorCode ||
+    errorBody?.error?.status ||
     ""
   );
 }
