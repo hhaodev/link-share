@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Badge, Space, Spin, Tabs } from "antd";
 import HistoryList from "./HistoryList";
 import WatchList from "./WatchList";
+import { useQueryState } from "../../hooks/useQueryState";
 
 export default function TrackerLists({
   watchList,
@@ -12,7 +13,7 @@ export default function TrackerLists({
   onRemoveWatch,
   onDeleteHistory,
 }) {
-  const [activeTab, setActiveTab] = useState("watch");
+  const [activeTab, setActiveTab] = useQueryState("space", "watch");
 
   const items = [
     {

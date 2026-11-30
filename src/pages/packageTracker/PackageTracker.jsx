@@ -84,7 +84,6 @@ export default function PackageTracker() {
         });
       } else {
         setActiveView("list");
-        setTrackingNumber("");
         trackingFormRef.current.clear();
       }
     };
