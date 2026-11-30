@@ -42,7 +42,6 @@ export default function PackageTracker() {
   );
 
   const trackingFormRef = useRef();
-  const userRef = useRef(user);
 
   const [isPageVisible, setIsPageVisible] = useState(
     () => document.visibilityState === "visible",
@@ -64,9 +63,8 @@ export default function PackageTracker() {
     try {
       const data = await fetchTracking(normalizedTrackingNumber);
       setResult(data);
-      const currentUser = userRef.current;
-      if (currentUser?.uid) {
-        await saveSearchHistory(currentUser.uid, data);
+      if (user?.uid) {
+        await saveSearchHistory(user.uid, data);
       }
     } catch (err) {
       console.error("Failed to search tracking or save history:", err);
