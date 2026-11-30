@@ -170,8 +170,9 @@ function isCompletedStatus(status) {
     value.includes("giao hàng thành công") ||
     value.includes("giao thành công") ||
     /\bdelivered\b/.test(value) ||
-    value.includes("hoàn hàng thành công") ||
-    value.includes("chuyển hoàn thành công") ||
+    value.includes("hoàn trả thành công") ||
+    value.includes("đơn hàng đã hoàn trả thành công") ||
+    value.includes("trả hàng thành công") ||
     /\b(returned|return completed)\b/.test(value) ||
     value.includes("đã hủy") ||
     value.includes("đơn hàng đã hủy") ||
@@ -639,9 +640,7 @@ async function sendNotificationEvent(
     const committed = await commitWrites(env, writes);
     const invalidTokenDocuments = new Set(
       results
-        .filter((result) =>
-          INVALID_FCM_STATUSES.has(result.errorStatus),
-        )
+        .filter((result) => INVALID_FCM_STATUSES.has(result.errorStatus))
         .map((result) => tokenDocumentByValue.get(result.token))
         .filter(Boolean),
     );

@@ -11,7 +11,6 @@ export default function TrackerLists({
   onSearch,
   onRemoveWatch,
   onDeleteHistory,
-  isPolling,
 }) {
   const [activeTab, setActiveTab] = useState("watch");
 
@@ -26,18 +25,17 @@ export default function TrackerLists({
           )}
         </Space>
       ),
-      children:
-        watchList.loading || isPolling ? (
-          <div style={{ padding: 24, textAlign: "center" }}>
-            <Spin />
-          </div>
-        ) : (
-          <WatchList
-            items={watchedItems}
-            onSearch={onSearch}
-            onRemove={onRemoveWatch}
-          />
-        ),
+      children: watchList.loading ? (
+        <div style={{ padding: 24, textAlign: "center" }}>
+          <Spin />
+        </div>
+      ) : (
+        <WatchList
+          items={watchedItems}
+          onSearch={onSearch}
+          onRemove={onRemoveWatch}
+        />
+      ),
     },
     {
       key: "history",

@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from "react";
+import { Modal, Typography } from "antd";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
-import { Alert, message, Modal, Space, Typography } from "antd";
-import { db } from "../../firebase";
+import { useEffect, useRef, useState } from "react";
+import { useGlobal } from "../../contexts/GlobalContext";
 import { useUser, useUserContext } from "../../contexts/UserContext";
+import { db } from "../../firebase";
 import useUserCollection from "../../hooks/useUserCollection";
 import { fetchTracking } from "../../utils/spxApi";
 import LoginScreen from "./LoginScreen";
-import TrackingForm from "./TrackingForm";
-import TrackingDetail from "./TrackingDetail";
 import TrackerAccountBar from "./TrackerAccountBar";
 import TrackerLists from "./TrackerLists";
-import { useGlobal } from "../../contexts/GlobalContext";
+import TrackingDetail from "./TrackingDetail";
+import TrackingForm from "./TrackingForm";
 
 const VITE_INTERVAL_REFRESH_DETAIL = 60 * 1000; // 60 seconds
 
@@ -43,10 +43,7 @@ export default function PackageTracker() {
 
   const trackingFormRef = useRef();
   const userRef = useRef(user);
-  const pendingHistoryRef = useRef(new Map());
 
-  const isFirstVisit = useRef(true);
-  const [isPolling, setIsPolling] = useState(true);
   const [isPageVisible, setIsPageVisible] = useState(
     () => document.visibilityState === "visible",
   );
@@ -70,8 +67,6 @@ export default function PackageTracker() {
       const currentUser = userRef.current;
       if (currentUser?.uid) {
         await saveSearchHistory(currentUser.uid, data);
-      } else {
-        pendingHistoryRef.current.set(data.trackingNumber, data);
       }
     } catch (err) {
       console.error("Failed to search tracking or save history:", err);
@@ -84,36 +79,6 @@ export default function PackageTracker() {
   }
 
   useEffect(() => {
-    userRef.current = user;
-    if (!user?.uid || pendingHistoryRef.current.size === 0) {
-      return undefined;
-    }
-
-    let active = true;
-    async function flushPendingHistory() {
-      while (active && pendingHistoryRef.current.size > 0) {
-        const [trackingNumber, data] =
-          pendingHistoryRef.current.entries().next().value;
-        try {
-          await saveSearchHistory(user.uid, data);
-          if (pendingHistoryRef.current.get(trackingNumber) === data) {
-            pendingHistoryRef.current.delete(trackingNumber);
-          }
-        } catch (error) {
-          console.error("Failed to save pending tracking history:", error);
-          message.error("Không thể lưu lịch sử tra cứu.");
-          return;
-        }
-      }
-    }
-
-    flushPendingHistory();
-    return () => {
-      active = false;
-    };
-  }, [user]);
-
-  useEffect(() => {
     const syncTrackingFromUrl = () => {
       if (trackingNumber) {
         handleSearch(trackingNumber, {
@@ -121,6 +86,8 @@ export default function PackageTracker() {
         });
       } else {
         setActiveView("list");
+        setTrackingNumber("");
+        trackingFormRef.current.clear();
       }
     };
 
@@ -143,100 +110,29 @@ export default function PackageTracker() {
     }
   }
 
-  async function refreshwatchList() {
-    if (document.visibilityState !== "visible") return;
-
-    if (!user || watchedItems.length === 0) {
-      setIsPolling(false);
-      return;
-    }
-    if (isFirstVisit.current) {
-      setIsPolling(true);
-    }
-    await Promise.allSettled(
-      watchedItems.map(async (item) => {
-        const data = await fetchTracking(item.trackingNumber);
-        const latestCheckpoint = data.checkpoints?.[0] ?? null;
-        const latestCheckpointTime = latestCheckpoint?.time ?? "";
-        const latestStatus =
-          latestCheckpoint?.description || data.status || "Đang cập nhật";
-
-        const hasChanged =
-          item.lastCheckpointTime !== latestCheckpointTime ||
-          item.lastStatus !== latestStatus;
-
-        if (!hasChanged) return;
-
-        const updates = {
-          trackingNumber: data.trackingNumber,
-          lastCheckpointTime: latestCheckpointTime,
-          lastStatus: latestStatus,
-          updatedAt: serverTimestamp(),
-        };
-
-        const localUpdates = {
-          ...updates,
-          updatedAt: new Date(),
-        };
-
-        await setDoc(
-          doc(db, "users", user.uid, "watchlist", data.trackingNumber),
-          updates,
-          { merge: true },
-        );
-
-        watchList.updateItems((items) =>
-          items
-            .map((watchedItem) =>
-              watchedItem.trackingNumber === data.trackingNumber
-                ? { ...watchedItem, ...localUpdates }
-                : watchedItem,
-            )
-            .sort((a, b) => {
-              const aTime =
-                a.updatedAt?.toMillis?.() ?? a.updatedAt?.getTime?.() ?? 0;
-              const bTime =
-                b.updatedAt?.toMillis?.() ?? b.updatedAt?.getTime?.() ?? 0;
-              return bTime - aTime;
-            }),
-        );
-      }),
-    );
-    setIsPolling(false);
-    isFirstVisit.current = false;
-  }
-
   useEffect(() => {
     refreshOpenDetailRef.current =
       activeView === "detail" && result.trackingNumber
         ? () => refreshOpenDetail(result.trackingNumber)
-        : null;
-  });
+        : () => {};
+  }, [activeView, result.trackingNumber, refreshOpenDetail]);
 
   useEffect(() => {
-    let wasHidden = document.visibilityState !== "visible";
     const handleVisibilityChange = () => {
       const visible = document.visibilityState === "visible";
       setIsPageVisible(visible);
-      if (!visible) {
-        wasHidden = true;
-      } else if (wasHidden) {
-        wasHidden = false;
+      if (visible) {
         refreshOpenDetailRef.current?.();
       }
     };
-
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    return () =>
+    return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   useEffect(() => {
-    if (
-      !isPageVisible ||
-      activeView !== "detail" ||
-      !result.trackingNumber
-    ) {
+    if (!isPageVisible || activeView !== "detail" || !result.trackingNumber) {
       return undefined;
     }
 
@@ -246,21 +142,6 @@ export default function PackageTracker() {
 
     return () => window.clearInterval(intervalId);
   }, [isPageVisible, activeView, result.trackingNumber]);
-
-  useEffect(() => {
-    if (!isPageVisible || !user) return undefined;
-
-    refreshwatchList();
-    const intervalId = window.setInterval(
-      refreshwatchList,
-      VITE_INTERVAL_REFRESH_DETAIL,
-    );
-    return () => window.clearInterval(intervalId);
-  }, [
-    isPageVisible,
-    user?.uid,
-    watchedItems.map((item) => item.trackingNumber).join(","),
-  ]);
 
   function handleWatchChange(trackingNumber, watching) {
     watchList.updateItems((items) => {
@@ -335,7 +216,6 @@ export default function PackageTracker() {
           onSearch={handleSearch}
           onRemoveWatch={handleRemoveWatch}
           onDeleteHistory={handleDeleteHistory}
-          isPolling={isPolling}
         />
       )}
 
