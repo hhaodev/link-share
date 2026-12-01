@@ -17,22 +17,18 @@ export default function NotificationSettings({
   const handleToggle = async (checked) => {
     try {
       setLoading(true);
-
+      onChange();
       if (checked) {
         await enableNotification(user.uid);
-        onChange(true);
         message.success("Đã bật thông báo");
       } else {
         const revoked = await disableNotification(user.uid);
-        onChange(false);
-
         if (!revoked) {
           message.warning(
             "Đã ngừng gửi thông báo nhưng chưa thu hồi được token trên thiết bị",
           );
           return;
         }
-
         message.success("Đã tắt thông báo");
       }
     } catch (error) {

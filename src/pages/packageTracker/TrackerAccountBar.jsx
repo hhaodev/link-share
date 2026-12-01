@@ -2,7 +2,7 @@ import {
   BellOutlined,
   DownloadOutlined,
   LogoutOutlined,
-  SettingOutlined
+  SettingOutlined,
 } from "@ant-design/icons";
 import {
   Alert,
@@ -23,23 +23,40 @@ import NotificationSettings from "../../components/notificationSetting";
 import { useGlobal } from "../../contexts/GlobalContext";
 import { useUser, useUserContext } from "../../contexts/UserContext";
 import { auth, db } from "../../firebase";
-import { disableNotification } from "../../firebase/notification";
+import {
+  disableNotification,
+  enableNotification,
+} from "../../firebase/notification";
+import { useLocalState } from "../../hooks/useLocalState";
 
 export default function TrackerAccountBar({ onSignIn }) {
   const user = useUser();
   const { installPrompt, setInstallPrompt, isAppInstalled, markAppInstalled } =
     useGlobal();
-  const {
-    authLoading,
-    notificationStatus,
-    notificationData,
-    setNotificationsEnabled,
-  } = useUserContext();
+  const { authLoading, notificationData, setNotificationsEnabled } =
+    useUserContext();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [enablingNotifications, setEnablingNotifications] = useState(false);
+  const [
+    dismissedNotificationPromptUserId,
+    setDismissedNotificationPromptUserId,
+  ] = useState(null);
   const [signingOut, setSigningOut] = useState(false);
   const [showInstallInstructions, setShowInstallInstructions] = useState(false);
   const [trackingSettings, setTrackingSettings] = useState(null);
   const [savingTrackingSettings, setSavingTrackingSettings] = useState(false);
+  const [shouldShowNotificationPrompt, setShouldShowNotificationPrompt] =
+    useLocalState("shouldShowNotificationPrompt", true);
+
+  const notificationPromptOpen = Boolean(
+    user?.uid &&
+    notificationData?.enabled === false &&
+    typeof window !== "undefined" &&
+    "Notification" in window &&
+    Notification.permission !== "denied" &&
+    dismissedNotificationPromptUserId !== user.uid &&
+    shouldShowNotificationPrompt,
+  );
 
   useEffect(() => {
     if (!user?.uid) {
@@ -134,6 +151,28 @@ export default function TrackerAccountBar({ onSignIn }) {
     }
   }
 
+  function dismissNotificationPrompt() {
+    setDismissedNotificationPromptUserId(user?.uid);
+    setShouldShowNotificationPrompt(false);
+  }
+
+  async function handleEnableNotifications() {
+    setEnablingNotifications(true);
+    try {
+      await enableNotification(user.uid);
+      setNotificationsEnabled(true);
+      message.success("Đã bật thông báo");
+      setShouldShowNotificationPrompt(false);
+    } catch (error) {
+      message.error(error.message || "Không thể bật thông báo");
+      if ("Notification" in window && Notification.permission === "denied") {
+        dismissNotificationPrompt();
+      }
+    } finally {
+      setEnablingNotifications(false);
+    }
+  }
+
   return (
     <>
       <div className="tracker-account-card">
@@ -152,7 +191,7 @@ export default function TrackerAccountBar({ onSignIn }) {
               <div className="tracker-account-name">
                 <Typography.Text strong>{user.displayName}</Typography.Text>
                 {notificationData === null ? (
-                  notificationStatus?.error ? (
+                  notificationData?.error ? (
                     <Tag color="red">Không rõ trạng thái</Tag>
                   ) : (
                     <Spin size="small" />
@@ -188,6 +227,34 @@ export default function TrackerAccountBar({ onSignIn }) {
       </div>
 
       <Modal
+        title="Space Tool"
+        open={notificationPromptOpen}
+        footer={null}
+        onCancel={dismissNotificationPrompt}
+        centered
+        width={300}
+      >
+        <Typography.Paragraph>
+          Space Tool muốn gửi thông báo cho bạn. Bật thông báo?
+        </Typography.Paragraph>
+        <Space
+          style={{
+            width: "100%",
+            justifyContent: "flex-end",
+          }}
+        >
+          <Button onClick={dismissNotificationPrompt}>Để sau</Button>
+          <Button
+            type="primary"
+            loading={enablingNotifications}
+            onClick={handleEnableNotifications}
+          >
+            Bật thông báo
+          </Button>
+        </Space>
+      </Modal>
+
+      <Modal
         title="Cài đặt"
         open={settingsOpen}
         footer={null}
@@ -210,7 +277,7 @@ export default function TrackerAccountBar({ onSignIn }) {
               <Typography.Text strong>Thông báo</Typography.Text>
               <NotificationSettings
                 enabled={notificationData?.enabled}
-                onChange={setNotificationsEnabled}
+                onChange={() => setShouldShowNotificationPrompt(false)}
                 loadingProps={notificationData === null}
               />
             </Space>
@@ -230,14 +297,8 @@ export default function TrackerAccountBar({ onSignIn }) {
                 Ngưng theo dõi khi hoàn tất
               </Typography.Text>
               <Switch
-                checked={
-                  trackingSettings?.userId === user?.uid &&
-                  trackingSettings?.deleteWhenDone
-                }
-                loading={
-                  savingTrackingSettings ||
-                  trackingSettings?.userId !== user?.uid
-                }
+                checked={trackingSettings?.deleteWhenDone}
+                loading={savingTrackingSettings || trackingSettings === null}
                 disabled={Boolean(trackingSettings?.error)}
                 checkedChildren="Bật"
                 unCheckedChildren="Tắt"
@@ -249,12 +310,11 @@ export default function TrackerAccountBar({ onSignIn }) {
               Tự động bỏ đơn khỏi danh sách theo dõi khi đơn hàng giao thành
               công.
             </Typography.Paragraph>
-            {trackingSettings?.userId === user?.uid &&
-              trackingSettings?.error && (
-                <Typography.Text type="danger">
-                  Không thể tải cài đặt theo dõi.
-                </Typography.Text>
-              )}
+            {trackingSettings?.error && (
+              <Typography.Text type="danger">
+                Không thể tải cài đặt theo dõi.
+              </Typography.Text>
+            )}
           </div>
           {!isAppInstalled && (
             <div>
