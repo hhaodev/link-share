@@ -264,11 +264,11 @@ async function updateTrackingStatus(
   const completed = isCompletedStatus(latest);
   const deleteWhenDone =
     completed && (await shouldDeleteCompletedWatch(env, user, settingsCache));
-  const shouldNotify = changed && hadPreviousStatus;
   const needsBaseline =
     !current.lastStatusCode ||
     current.lastCheckpointTime === undefined ||
     current.lastStatusAt === undefined;
+  const shouldNotify = changed && hadPreviousStatus && !needsBaseline;
 
   if (!completed && !changed && !needsBaseline) {
     return { outcome: "unchanged", notification: "no" };
@@ -407,7 +407,10 @@ async function updateTrackingStatus(
 
   await commitWrites(env, writes);
   return {
-    outcome: changed && hadPreviousStatus ? "changed" : "initialized",
+    outcome:
+      changed && hadPreviousStatus && !needsBaseline
+        ? "changed"
+        : "initialized",
     notification: !shouldNotify
       ? "no"
       : eventDocument?.data.state === "no_tokens"
