@@ -102,7 +102,7 @@ export default function AppHeader({ activeTab, onTabChange }) {
           <div className="app-brand-mark">{icons[activeTab]}</div>
           <div>
             <div className="app-logo">
-              {activeTab === "linkSharing" ? "Link Sharing" : "Package Tracker"}
+              {activeTab === "linksharing" ? "Link Sharing" : "Package Tracker"}
             </div>
           </div>
         </div>
