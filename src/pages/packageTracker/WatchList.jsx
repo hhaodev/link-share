@@ -63,11 +63,10 @@ function WatchItem({ item, onSearch, onRemove }) {
         }}
       >
         {nicknameEditor.editing ? (
-          <div style={{ display: "flex", alignItems: "center", gap: 4 }}>
+          <Space style={{ width: "100%" }} styles={{ item: { width: "100%" } }}>
             <Input
               autoFocus
-              size="small"
-              maxLength={60}
+              size="large"
               placeholder="Tên gợi nhớ"
               value={nicknameEditor.nickname}
               onChange={(event) =>
@@ -78,25 +77,30 @@ function WatchItem({ item, onSearch, onRemove }) {
                 if (event.key === "Escape") nicknameEditor.cancelEditing();
               }}
               disabled={nicknameEditor.saving}
-              style={{ width: 180, fontWeight: 600 }}
+              maxLength={50}
+              style={{ fontWeight: 600, minWidth: 200 }}
+              suffix={
+                <>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<CheckOutlined />}
+                    loading={nicknameEditor.saving}
+                    aria-label="Lưu tên gợi nhớ"
+                    onClick={nicknameEditor.saveNickname}
+                  />
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<CloseOutlined />}
+                    disabled={nicknameEditor.saving}
+                    aria-label="Hủy đổi tên"
+                    onClick={nicknameEditor.cancelEditing}
+                  />
+                </>
+              }
             />
-            <Button
-              type="text"
-              size="small"
-              icon={<CheckOutlined />}
-              loading={nicknameEditor.saving}
-              aria-label="Lưu tên gợi nhớ"
-              onClick={nicknameEditor.saveNickname}
-            />
-            <Button
-              type="text"
-              size="small"
-              icon={<CloseOutlined />}
-              disabled={nicknameEditor.saving}
-              aria-label="Hủy đổi tên"
-              onClick={nicknameEditor.cancelEditing}
-            />
-          </div>
+          </Space>
         ) : (
           item.nickname && (
             <Space size={2}>

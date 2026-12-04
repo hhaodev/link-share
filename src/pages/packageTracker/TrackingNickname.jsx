@@ -10,38 +10,42 @@ export default function TrackingNickname({ trackingNumber, nickname }) {
   return (
     <Card>
       {nicknameEditor.editing ? (
-        <Space>
+        <Space style={{ width: "100%" }} styles={{ item: { width: "100%" } }}>
           <Input
             autoFocus
-            size="small"
-            maxLength={60}
+            size="large"
             placeholder="Tên gợi nhớ"
             value={nicknameEditor.nickname}
-            onChange={(event) =>
-              nicknameEditor.setNickname(event.target.value)
-            }
+            onChange={(event) => nicknameEditor.setNickname(event.target.value)}
             onPressEnter={nicknameEditor.saveNickname}
             disabled={nicknameEditor.saving}
-            style={{ width: 220, fontWeight: 600 }}
-          />
-          <Button
-            type="text"
-            size="small"
-            icon={<CheckOutlined />}
-            loading={nicknameEditor.saving}
-            onClick={nicknameEditor.saveNickname}
-          />
-          <Button
-            type="text"
-            size="small"
-            icon={<CloseOutlined />}
-            disabled={nicknameEditor.saving}
-            onClick={nicknameEditor.cancelEditing}
+            style={{ fontWeight: 600 }}
+            maxLength={50}
+            suffix={
+              <Space>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<CheckOutlined />}
+                  loading={nicknameEditor.saving}
+                  onClick={nicknameEditor.saveNickname}
+                />
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<CloseOutlined />}
+                  disabled={nicknameEditor.saving}
+                  onClick={nicknameEditor.cancelEditing}
+                />
+              </Space>
+            }
           />
         </Space>
       ) : (
         <Space size={4}>
-          <Text type={nicknameEditor.nickname || nickname ? undefined : "secondary"}>
+          <Text
+            type={nicknameEditor.nickname || nickname ? undefined : "secondary"}
+          >
             {nicknameEditor.nickname || nickname || "Đặt tên gợi nhớ"}
           </Text>
           <Button

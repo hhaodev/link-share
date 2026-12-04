@@ -76,8 +76,8 @@ export default function AppHeader({ activeTab, onTabChange }) {
   };
 
   const icons = {
-    linkSharing: <LinkIcon style={iconStyle} />,
-    packageTracker: <PackageIcon style={iconStyle} />,
+    linksharing: <LinkIcon style={iconStyle} />,
+    packagetracker: <PackageIcon style={iconStyle} />,
   };
 
   return (
@@ -113,14 +113,14 @@ export default function AppHeader({ activeTab, onTabChange }) {
           onChange={onTabChange}
           options={[
             {
-              value: "linkSharing",
+              value: "linksharing",
               icon: (
                 <LinkIcon
                   style={{
                     width: 18,
                     height: 18,
                     color:
-                      activeTab === "linkSharing"
+                      activeTab === "linksharing"
                         ? "var(--app-accent)"
                         : undefined,
                   }}
@@ -128,14 +128,14 @@ export default function AppHeader({ activeTab, onTabChange }) {
               ),
             },
             {
-              value: "packageTracker",
+              value: "packagetracker",
               icon: (
                 <PackageIcon
                   style={{
                     width: 18,
                     height: 18,
                     color:
-                      activeTab === "packageTracker"
+                      activeTab === "packagetracker"
                         ? "var(--app-accent)"
                         : undefined,
                   }}

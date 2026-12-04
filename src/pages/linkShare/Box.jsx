@@ -112,34 +112,38 @@ export default function Box({ box, onDelete, isDeleting }) {
   }
 
   const titleNode = isEditingName ? (
-    <>
+    <div style={{ padding: "0px 10px 0px 0px" }}>
       <Input
         ref={nameInputRef}
         value={nameValue}
-        size="small"
-        style={{ maxWidth: 180, fontWeight: 600 }}
+        size="large"
+        style={{ fontWeight: 600 }}
         onChange={(e) => setNameValue(e.target.value)}
         onPressEnter={handleRename}
         disabled={isRenamingName}
         maxLength={50}
+        suffix={
+          <>
+            <Button
+              type="text"
+              size="small"
+              icon={<CheckOutlined />}
+              loading={isRenamingName}
+              aria-label="Lưu tên gợi nhớ"
+              onClick={handleRename}
+            />
+            <Button
+              type="text"
+              size="small"
+              icon={<CloseOutlined />}
+              disabled={isRenamingName}
+              aria-label="Hủy đổi tên"
+              onClick={handleCancelRename}
+            />
+          </>
+        }
       />
-      <Button
-        type="text"
-        size="small"
-        icon={<CheckOutlined />}
-        loading={isRenamingName}
-        aria-label="Lưu tên gợi nhớ"
-        onClick={handleRename}
-      />
-      <Button
-        type="text"
-        size="small"
-        icon={<CloseOutlined />}
-        disabled={isRenamingName}
-        aria-label="Hủy đổi tên"
-        onClick={handleCancelRename}
-      />
-    </>
+    </div>
   ) : (
     <Space size={4}>
       <Typography.Text strong style={{ fontSize: 14 }}>
@@ -193,6 +197,7 @@ export default function Box({ box, onDelete, isDeleting }) {
           disabled={isAddingLink || isDeleting}
           status={urlError ? "error" : ""}
           allowClear
+          size="large"
         />
         {urlError && (
           <Typography.Text type="danger" style={{ fontSize: 12 }}>
@@ -206,6 +211,7 @@ export default function Box({ box, onDelete, isDeleting }) {
             onChange={(e) => setInputDesc(e.target.value)}
             disabled={isAddingLink || isDeleting}
             maxLength={120}
+            size="large"
           />
           <Button
             type="primary"
@@ -213,6 +219,7 @@ export default function Box({ box, onDelete, isDeleting }) {
             loading={isAddingLink}
             disabled={!inputUrl.trim() || isDeleting}
             onClick={handleAddLink}
+            size="large"
           >
             Thêm
           </Button>

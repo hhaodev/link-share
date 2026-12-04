@@ -1,6 +1,11 @@
 import { Modal, Typography } from "antd";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useGlobal } from "../../contexts/GlobalContext";
 import { useUser, useUserContext } from "../../contexts/UserContext";
 import { db } from "../../firebase";
@@ -25,7 +30,7 @@ function saveSearchHistory(userId, data) {
 export default function PackageTracker() {
   const user = useUser();
   const { authLoading } = useUserContext();
-  const { trackingNumber, setTrackingNumber } = useGlobal();
+  const { setTrackingNumber } = useGlobal();
   const [loginModalOpen, setLoginModalOpen] = useState(false);
 
   const [searchLoading, setSearchLoading] = useState(false);
@@ -76,10 +81,17 @@ export default function PackageTracker() {
     }
   }
 
+  const handleSearchRef = useRef(handleSearch);
+  useLayoutEffect(() => {
+    handleSearchRef.current = handleSearch;
+  });
+
   useEffect(() => {
     const syncTrackingFromUrl = () => {
-      if (trackingNumber) {
-        handleSearch(trackingNumber, {
+      const currentTrackingNumber =
+        new URLSearchParams(window.location.search).get("tracking") ?? "";
+      if (currentTrackingNumber) {
+        handleSearchRef.current(currentTrackingNumber, {
           updateUrl: false,
         });
       } else {

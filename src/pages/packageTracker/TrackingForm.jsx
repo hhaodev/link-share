@@ -62,7 +62,6 @@ const TrackingForm = forwardRef(function TrackingForm(
     event.preventDefault();
     lastAutoDetectedRef.current = trackingNumber;
     setInput(trackingNumber);
-    setClipboardTrackingNumber(trackingNumber);
   }
 
   function handleSearch() {

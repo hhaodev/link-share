@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Badge, Space, Spin, Tabs } from "antd";
 import HistoryList from "./HistoryList";
 import WatchList from "./WatchList";
-import { useQueryState } from "../../hooks/useQueryState";
+import { useGlobal } from "../../contexts/GlobalContext";
 
 export default function TrackerLists({
   watchList,
@@ -13,7 +13,7 @@ export default function TrackerLists({
   onRemoveWatch,
   onDeleteHistory,
 }) {
-  const [activeTab, setActiveTab] = useQueryState("space", "watch");
+  const { activeViewTab, setActiveViewTab } = useGlobal();
 
   const items = [
     {
@@ -21,9 +21,7 @@ export default function TrackerLists({
       label: (
         <Space size={6}>
           Đang theo dõi
-          {!watchList.loading && watchedItems.length > 0 && (
-            <Badge count={watchedItems.length} color="var(--app-accent)" />
-          )}
+          <Badge count={watchedItems?.length} color="var(--app-accent)" />
         </Space>
       ),
       children: watchList.loading ? (
@@ -43,9 +41,7 @@ export default function TrackerLists({
       label: (
         <Space size={6}>
           Lịch sử
-          {!history.loading && historyItems.length > 0 && (
-            <Badge count={historyItems.length} color="var(--app-accent)" />
-          )}
+          <Badge count={historyItems?.length} color="var(--app-accent)" />
         </Space>
       ),
       children: history.loading ? (
@@ -66,8 +62,8 @@ export default function TrackerLists({
   return (
     <Tabs
       className="tracker-tabs"
-      activeKey={activeTab}
-      onChange={setActiveTab}
+      activeKey={activeViewTab}
+      onChange={setActiveViewTab}
       items={items}
     />
   );

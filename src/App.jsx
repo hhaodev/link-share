@@ -52,10 +52,10 @@ function isIOSDevice() {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useLocalState("platform", "packageTracker");
-  const [, startTransition] = useTransition();
-
+  const [activeTab, setActiveTab] = useQueryState("platform", "packagetracker");
   const [trackingNumber, setTrackingNumber] = useQueryState("tracking", "");
+  const [activeViewTab, setActiveViewTab] = useQueryState("space", "watch");
+  const [, startTransition] = useTransition();
 
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isAppInstalled, setIsAppInstalled] = useState(isStandaloneApp);
@@ -92,11 +92,12 @@ export default function App() {
   const handleTabChange = useCallback(
     (tab) => {
       startTransition(() => {
-        setTrackingNumber();
         setActiveTab(tab);
+        setTrackingNumber(undefined, { replace: true });
+        setActiveViewTab(undefined, { replace: true });
       });
     },
-    [setActiveTab, startTransition],
+    [setActiveTab, setActiveViewTab, setTrackingNumber, startTransition],
   );
 
   useEffect(() => {
@@ -137,9 +138,9 @@ export default function App() {
 
   useEffect(() => {
     if (trackingNumber) {
-      setActiveTab("packageTracker");
+      setActiveTab("packagetracker", { replace: true });
     }
-  }, [trackingNumber, setActiveTab]);
+  }, [trackingNumber, setActiveTab, setActiveViewTab]);
 
   useEffect(() => {
     function updateStandaloneState() {
@@ -179,9 +180,9 @@ export default function App() {
 
   const renderContent = () => {
     switch (activeTab) {
-      case "linkSharing":
+      case "linksharing":
         return <LinkShare />;
-      case "packageTracker":
+      case "packagetracker":
       default:
         return <PackageTracker />;
     }
@@ -195,6 +196,9 @@ export default function App() {
 
         trackingNumber,
         setTrackingNumber,
+
+        activeViewTab,
+        setActiveViewTab,
 
         installPrompt,
         setInstallPrompt,
