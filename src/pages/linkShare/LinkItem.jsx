@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, message, Space, Typography } from "antd";
-import { CopyOutlined, DeleteOutlined } from "@ant-design/icons";
+import { Copy, Trash2 } from "lucide-react";
 import { deleteDoc, doc } from "firebase/firestore";
 import { db } from "../../firebase";
 import { timeAgo, getDomain } from "../../utils/helpers";
@@ -75,16 +75,14 @@ export default function LinkItem({ link, boxId }) {
       <Space size={2}>
         <Button
           type="text"
-          size="small"
-          icon={<CopyOutlined />}
+          icon={<Copy size={16} aria-hidden="true" />}
           onClick={handleCopy}
           aria-label="Sao chép link"
         />
         <Button
           type="text"
-          size="small"
           danger
-          icon={<DeleteOutlined />}
+          icon={<Trash2 size={16} aria-hidden="true" />}
           loading={deleting}
           onClick={handleDelete}
           aria-label="Xóa"

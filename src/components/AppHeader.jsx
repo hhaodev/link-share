@@ -1,84 +1,18 @@
 import { Layout, Segmented } from "antd";
+import { Boxes, Link2, Package } from "lucide-react";
 
 const { Header } = Layout;
 
-const PackageIcon = ({ style, ...props }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    aria-hidden="true"
-    {...props}
-    style={{
-      width: 20,
-      height: 20,
-      ...style,
-    }}
-  >
-    <path
-      d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8Z"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="m3.3 7 8.7 5 8.7-5M12 22V12"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="m7.5 4.5 9 5"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
-
-const LinkIcon = ({ style, ...props }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    aria-hidden="true"
-    {...props}
-    style={{
-      width: 20,
-      height: 20,
-      ...style,
-    }}
-  >
-    <path
-      d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-    <path
-      d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  </svg>
-);
+const platforms = [
+  { value: "linksharing", label: "Link Sharing", Icon: Link2 },
+  { value: "packagetracker", label: "Package Tracker", Icon: Package },
+  { value: "packagespace", label: "Package Space", Icon: Boxes },
+];
 
 export default function AppHeader({ activeTab, onTabChange }) {
-  const iconStyle = {
-    width: 22,
-    height: 22,
-    flexShrink: 0,
-    color: "var(--app-accent)",
-  };
-
-  const icons = {
-    linksharing: <LinkIcon style={iconStyle} />,
-    packagetracker: <PackageIcon style={iconStyle} />,
-  };
+  const activePlatform =
+    platforms.find((platform) => platform.value === activeTab) ?? platforms[1];
+  const ActiveIcon = activePlatform.Icon;
 
   return (
     <Header
@@ -99,50 +33,31 @@ export default function AppHeader({ activeTab, onTabChange }) {
         }}
       >
         <div className="app-brand">
-          <div className="app-brand-mark">{icons[activeTab]}</div>
-          <div>
-            <div className="app-logo">
-              {activeTab === "linksharing" ? "Link Sharing" : "Package Tracker"}
-            </div>
+          <div className="app-brand-mark">
+            <ActiveIcon
+              size={22}
+              color="var(--app-accent)"
+              aria-hidden="true"
+            />
           </div>
+          <div className="app-logo">{activePlatform.label}</div>
         </div>
 
         <Segmented
           className="app-navigation"
+          aria-label="Chọn nền tảng"
           value={activeTab}
           onChange={onTabChange}
-          options={[
-            {
-              value: "linksharing",
-              icon: (
-                <LinkIcon
-                  style={{
-                    width: 18,
-                    height: 18,
-                    color:
-                      activeTab === "linksharing"
-                        ? "var(--app-accent)"
-                        : undefined,
-                  }}
-                />
-              ),
-            },
-            {
-              value: "packagetracker",
-              icon: (
-                <PackageIcon
-                  style={{
-                    width: 18,
-                    height: 18,
-                    color:
-                      activeTab === "packagetracker"
-                        ? "var(--app-accent)"
-                        : undefined,
-                  }}
-                />
-              ),
-            },
-          ]}
+          options={platforms.map(({ value, Icon }) => ({
+            value,
+            icon: (
+              <Icon
+                size={18}
+                color={activeTab === value ? "var(--app-accent)" : undefined}
+                aria-hidden="true"
+              />
+            ),
+          }))}
         />
       </div>
     </Header>

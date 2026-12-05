@@ -1,11 +1,4 @@
 import {
-  CheckOutlined,
-  CloseOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  PlusOutlined,
-} from "@ant-design/icons";
-import {
   Badge,
   Button,
   Card,
@@ -16,6 +9,7 @@ import {
   Spin,
   Typography,
 } from "antd";
+import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   addDoc,
   collection,
@@ -127,7 +121,7 @@ export default function Box({ box, onDelete, isDeleting }) {
             <Button
               type="text"
               size="small"
-              icon={<CheckOutlined />}
+              icon={<Check size={16} aria-hidden="true" />}
               loading={isRenamingName}
               aria-label="Lưu tên gợi nhớ"
               onClick={handleRename}
@@ -135,7 +129,7 @@ export default function Box({ box, onDelete, isDeleting }) {
             <Button
               type="text"
               size="small"
-              icon={<CloseOutlined />}
+              icon={<X size={16} aria-hidden="true" />}
               disabled={isRenamingName}
               aria-label="Hủy đổi tên"
               onClick={handleCancelRename}
@@ -151,8 +145,7 @@ export default function Box({ box, onDelete, isDeleting }) {
       </Typography.Text>
       <Button
         type="text"
-        size="small"
-        icon={<EditOutlined />}
+        icon={<Pencil size={16} aria-hidden="true" />}
         disabled={isDeleting}
         onClick={() => setIsEditingName(true)}
       />
@@ -176,9 +169,8 @@ export default function Box({ box, onDelete, isDeleting }) {
       extra={
         <Button
           type="text"
-          size="small"
           danger
-          icon={<DeleteOutlined />}
+          icon={<Trash2 size={16} aria-hidden="true" />}
           loading={isDeleting}
           onClick={() => onDelete(box.id)}
         />
@@ -215,7 +207,7 @@ export default function Box({ box, onDelete, isDeleting }) {
           />
           <Button
             type="primary"
-            icon={<PlusOutlined />}
+            icon={<Plus size={16} aria-hidden="true" />}
             loading={isAddingLink}
             disabled={!inputUrl.trim() || isDeleting}
             onClick={handleAddLink}

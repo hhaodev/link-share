@@ -1,16 +1,12 @@
 import { useEffect, useState } from "react";
 import {
   collection,
-  doc,
   onSnapshot,
   query,
-  serverTimestamp,
-  setDoc,
   where,
 } from "firebase/firestore";
-import { onAuthStateChanged } from "firebase/auth";
-import { UserContext } from "../../contexts/UserContext";
-import { auth, db } from "../../firebase";
+import { UserContext, useUserContext } from "../../contexts/UserContext";
+import { db } from "../../firebase";
 import {
   getNotificationDeviceId,
   listenForForegroundNotifications,
@@ -19,39 +15,9 @@ import {
 import PackageTracker from "./PackageTracker";
 
 export default function PackageTrackerPage() {
-  const [user, setUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [profileError, setProfileError] = useState("");
-  const [notificationData, setNotificationData] = useState(null);
-
-  useEffect(() => {
-    return onAuthStateChanged(auth, (authenticatedUser) => {
-      setUser(authenticatedUser);
-      setAuthLoading(false);
-
-      if (!authenticatedUser) {
-        setNotificationData(null);
-        return;
-      }
-
-      setProfileError("");
-      setDoc(
-        doc(db, "users", authenticatedUser.uid),
-        {
-          uid: authenticatedUser.uid,
-          displayName: authenticatedUser.displayName || "",
-          email: authenticatedUser.email || "",
-          photoURL: authenticatedUser.photoURL || "",
-          lastLoginAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        },
-        { merge: true },
-      ).catch((error) => {
-        console.error("Failed to update user profile:", error);
-        setProfileError("Không thể cập nhật hồ sơ người dùng.");
-      });
-    });
-  }, []);
+  const userContext = useUserContext();
+  const { user } = userContext;
+  const [notificationStatus, setNotificationStatus] = useState(null);
 
   useEffect(() => {
     if (!user) {
@@ -66,7 +32,7 @@ export default function PackageTrackerPage() {
     const unsubscribe = onSnapshot(
       tokensQuery,
       (snapshot) => {
-        setNotificationData({
+        setNotificationStatus({
           userId,
           enabled: !snapshot.empty,
           error: null,
@@ -74,7 +40,7 @@ export default function PackageTrackerPage() {
       },
       (error) => {
         console.error("Failed to load notification status:", error);
-        setNotificationData({ userId, enabled: null, error });
+        setNotificationStatus({ userId, enabled: null, error });
       },
     );
 
@@ -103,14 +69,14 @@ export default function PackageTrackerPage() {
     };
   }, [user]);
 
+  const notificationData =
+    notificationStatus?.userId === user?.uid ? notificationStatus : null;
+
   const contextValue = {
-    user,
-    setUser,
-    authLoading,
+    ...userContext,
     setNotificationsEnabled: (enabled) =>
-      setNotificationData({ userId: user?.uid, enabled }),
+      setNotificationStatus({ userId: user?.uid, enabled }),
     notificationData,
-    profileError,
   };
 
   return (

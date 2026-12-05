@@ -1,5 +1,5 @@
-import { CheckOutlined, CloseOutlined, EditOutlined } from "@ant-design/icons";
 import { Button, Card, Input, Space, Typography } from "antd";
+import { Check, Pencil, X } from "lucide-react";
 import useTrackingNickname from "../../hooks/useTrackingNickname";
 
 const { Text } = Typography;
@@ -26,14 +26,14 @@ export default function TrackingNickname({ trackingNumber, nickname }) {
                 <Button
                   type="text"
                   size="small"
-                  icon={<CheckOutlined />}
+                  icon={<Check size={16} aria-hidden="true" />}
                   loading={nicknameEditor.saving}
                   onClick={nicknameEditor.saveNickname}
                 />
                 <Button
                   type="text"
                   size="small"
-                  icon={<CloseOutlined />}
+                  icon={<X size={16} aria-hidden="true" />}
                   disabled={nicknameEditor.saving}
                   onClick={nicknameEditor.cancelEditing}
                 />
@@ -50,8 +50,7 @@ export default function TrackingNickname({ trackingNumber, nickname }) {
           </Text>
           <Button
             type="text"
-            size="small"
-            icon={<EditOutlined />}
+            icon={<Pencil size={16} aria-hidden="true" />}
             onClick={nicknameEditor.startEditing}
             aria-label="Sửa tên gợi nhớ"
           />

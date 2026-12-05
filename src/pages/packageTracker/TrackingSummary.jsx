@@ -1,11 +1,5 @@
-import {
-  ArrowLeftOutlined,
-  BellFilled,
-  BellOutlined,
-  CopyOutlined,
-  ShareAltOutlined,
-} from "@ant-design/icons";
 import { Button, Card, Space, Tag, Typography, message } from "antd";
+import { ArrowLeft, Bell, Copy, Share2 } from "lucide-react";
 import spxLogo from "../../assets/spx-logo.png";
 import { timeAgo } from "../../utils/helpers";
 
@@ -69,7 +63,10 @@ export default function TrackingSummary({
           justifyContent: "space-between",
         }}
       >
-        <Button icon={<ArrowLeftOutlined />} onClick={onBack}>
+        <Button
+          icon={<ArrowLeft size={16} aria-hidden="true" />}
+          onClick={onBack}
+        >
           Quay lại
         </Button>
         {!error && !searchLoading && (
@@ -82,13 +79,23 @@ export default function TrackingSummary({
               <Button
                 type={isWatching ? "primary" : "default"}
                 loading={toggling || watchList?.loading}
-                icon={isWatching ? <BellFilled /> : <BellOutlined />}
+                icon={
+                  <Bell
+                    size={16}
+                    fill={isWatching ? "currentColor" : "none"}
+                    aria-hidden="true"
+                  />
+                }
                 onClick={onToggleWatch}
               >
                 {isWatching ? "Bỏ theo dõi" : "Theo dõi đơn này"}
               </Button>
             ) : (
-              <Button type="primary" icon={<BellOutlined />} onClick={onSignIn}>
+              <Button
+                type="primary"
+                icon={<Bell size={16} aria-hidden="true" />}
+                onClick={onSignIn}
+              >
                 Đăng nhập để theo dõi
               </Button>
             )}
@@ -141,7 +148,7 @@ export default function TrackingSummary({
                   <Button
                     type="text"
                     size="small"
-                    icon={<CopyOutlined />}
+                    icon={<Copy size={16} aria-hidden="true" />}
                     onClick={handleCopyTrackingNumber}
                     aria-label="Sao chép mã vận đơn"
                   />
@@ -160,7 +167,7 @@ export default function TrackingSummary({
               </Space>
               <Button
                 className="tracker-settings-button"
-                icon={<ShareAltOutlined />}
+                icon={<Share2 size={16} aria-hidden="true" />}
                 onClick={handleShare}
                 aria-label="Chia sẻ thông tin vận đơn"
               />

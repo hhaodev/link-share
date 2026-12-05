@@ -1,10 +1,4 @@
 import {
-  BellOutlined,
-  DownloadOutlined,
-  LogoutOutlined,
-  SettingOutlined,
-} from "@ant-design/icons";
-import {
   Alert,
   Avatar,
   Button,
@@ -16,25 +10,28 @@ import {
   Typography,
   message,
 } from "antd";
+import { Bell, CircleAlert, Download, LogOut, Settings } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
-import { useEffect, useState } from "react";
-import NotificationSettings from "../../components/notificationSetting";
-import { useGlobal } from "../../contexts/GlobalContext";
-import { useUser, useUserContext } from "../../contexts/UserContext";
-import { auth, db } from "../../firebase";
+import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
+import NotificationSettings from "./notificationSetting";
+import { useGlobal } from "../contexts/GlobalContext";
+import { useUser, useUserContext } from "../contexts/UserContext";
+import { auth, db } from "../firebase";
 import {
   disableNotification,
   enableNotification,
-} from "../../firebase/notification";
-import { useLocalState } from "../../hooks/useLocalState";
+} from "../firebase/notification";
+import { useLocalState } from "../hooks/useLocalState";
+import LoginScreen from "./LoginScreen";
 
-export default function TrackerAccountBar({ onSignIn }) {
+const AccountBar = forwardRef(function AccountBar(props, ref) {
   const user = useUser();
   const { installPrompt, setInstallPrompt, isAppInstalled, markAppInstalled } =
     useGlobal();
   const { authLoading, notificationData, setNotificationsEnabled } =
     useUserContext();
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [enablingNotifications, setEnablingNotifications] = useState(false);
   const [
@@ -57,6 +54,16 @@ export default function TrackerAccountBar({ onSignIn }) {
     dismissedNotificationPromptUserId !== user.uid &&
     shouldShowNotificationPrompt,
   );
+
+  useImperativeHandle(ref, () => ({
+    openLogin: () => setLoginModalOpen(true),
+    closeLogin: () => setLoginModalOpen(false),
+
+    openSettings: () => setSettingsOpen(true),
+    closeSettings: () => setSettingsOpen(false),
+
+    getUser: () => user,
+  }));
 
   useEffect(() => {
     if (!user?.uid) {
@@ -197,14 +204,16 @@ export default function TrackerAccountBar({ onSignIn }) {
                     <Spin size="small" />
                   )
                 ) : (
-                  notificationData?.enabled && <BellOutlined />
+                  notificationData?.enabled && (
+                    <Bell size={16} aria-hidden="true" />
+                  )
                 )}
               </div>
               <Typography.Text type="secondary">{user.email}</Typography.Text>
             </div>
             <Button
               className="tracker-settings-button"
-              icon={<SettingOutlined />}
+              icon={<Settings size={16} aria-hidden="true" />}
               aria-label="Cài đặt tài khoản"
               onClick={() => setSettingsOpen(true)}
             />
@@ -219,7 +228,10 @@ export default function TrackerAccountBar({ onSignIn }) {
                 Đăng nhập để sử nhận thông báo.
               </Typography.Text>
             </div>
-            <Button className="tracker-login-button" onClick={onSignIn}>
+            <Button
+              className="tracker-login-button"
+              onClick={() => setLoginModalOpen(true)}
+            >
               Đăng nhập
             </Button>
           </>
@@ -235,7 +247,7 @@ export default function TrackerAccountBar({ onSignIn }) {
         width={300}
       >
         <Typography.Paragraph>
-          Space Tool muốn gửi thông báo cho bạn. Bật thông báo?
+          Cho phép Space Tool gửi thông báo cho bạn?
         </Typography.Paragraph>
         <Space
           style={{
@@ -249,7 +261,7 @@ export default function TrackerAccountBar({ onSignIn }) {
             loading={enablingNotifications}
             onClick={handleEnableNotifications}
           >
-            Bật thông báo
+            Cho phép
           </Button>
         </Space>
       </Modal>
@@ -320,7 +332,7 @@ export default function TrackerAccountBar({ onSignIn }) {
             <div>
               <Button
                 block
-                icon={<DownloadOutlined />}
+                icon={<Download size={16} aria-hidden="true" />}
                 onClick={handleInstallApp}
                 style={{ padding: "20px 0px" }}
               >
@@ -329,7 +341,7 @@ export default function TrackerAccountBar({ onSignIn }) {
               {showInstallInstructions && (
                 <Alert
                   type="info"
-                  showIcon
+                  icon={<CircleAlert size={16} aria-hidden="true" />}
                   style={{ marginTop: 12 }}
                   closable
                   onClose={() => setShowInstallInstructions(false)}
@@ -345,7 +357,7 @@ export default function TrackerAccountBar({ onSignIn }) {
           <Button
             danger
             block
-            icon={<LogoutOutlined />}
+            icon={<LogOut size={16} aria-hidden="true" />}
             loading={signingOut}
             onClick={handleSignOut}
             style={{ padding: "20px 0px" }}
@@ -354,6 +366,23 @@ export default function TrackerAccountBar({ onSignIn }) {
           </Button>
         </Space>
       </Modal>
+      <Modal
+        open={loginModalOpen}
+        footer={null}
+        onCancel={() => setLoginModalOpen(false)}
+        destroy
+        centered
+        width={300}
+      >
+        <LoginScreen
+          onSuccess={() => {
+            setLoginModalOpen(false);
+            setShouldShowNotificationPrompt(true);
+          }}
+        />
+      </Modal>
     </>
   );
-}
+});
+
+export default AccountBar;

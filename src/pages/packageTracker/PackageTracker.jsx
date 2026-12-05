@@ -1,18 +1,13 @@
 import { Modal, Typography } from "antd";
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useGlobal } from "../../contexts/GlobalContext";
 import { useUser, useUserContext } from "../../contexts/UserContext";
 import { db } from "../../firebase";
 import useUserCollection from "../../hooks/useUserCollection";
 import { fetchTracking } from "../../utils/spxApi";
-import LoginScreen from "./LoginScreen";
-import TrackerAccountBar from "./TrackerAccountBar";
+import LoginScreen from "../../components/LoginScreen";
+import AccountBar from "../../components/AccountBar";
 import TrackerLists from "./TrackerLists";
 import TrackingDetail from "./TrackingDetail";
 import TrackingForm from "./TrackingForm";
@@ -31,7 +26,6 @@ export default function PackageTracker() {
   const user = useUser();
   const { authLoading } = useUserContext();
   const { setTrackingNumber } = useGlobal();
-  const [loginModalOpen, setLoginModalOpen] = useState(false);
 
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState("");
@@ -47,6 +41,7 @@ export default function PackageTracker() {
   );
 
   const trackingFormRef = useRef();
+  const accountBarRef = useRef();
 
   const [isPageVisible, setIsPageVisible] = useState(
     () => document.visibilityState === "visible",
@@ -178,7 +173,7 @@ export default function PackageTracker() {
 
   return (
     <div className="tracker-page">
-      <TrackerAccountBar onSignIn={() => setLoginModalOpen(true)} />
+      <AccountBar ref={accountBarRef} />
       <section>
         <div className="tracker-search-panel">
           <div className="tracker-search-heading">
@@ -203,7 +198,7 @@ export default function PackageTracker() {
           watchedItems={watchedItems}
           watchedMap={watchedMap}
           onWatchChange={handleWatchChange}
-          onSignIn={() => setLoginModalOpen(true)}
+          onSignIn={() => accountBarRef.current.openLogin()}
           onBack={() => {
             setTrackingNumber("");
             setActiveView("list");
@@ -227,17 +222,6 @@ export default function PackageTracker() {
           onDeleteHistory={handleDeleteHistory}
         />
       )}
-
-      <Modal
-        open={loginModalOpen}
-        footer={null}
-        onCancel={() => setLoginModalOpen(false)}
-        destroy
-        centered
-        width={300}
-      >
-        <LoginScreen onSuccess={() => setLoginModalOpen(false)} />
-      </Modal>
     </div>
   );
 }

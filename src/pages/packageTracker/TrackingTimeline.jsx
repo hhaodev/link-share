@@ -1,4 +1,5 @@
 import { Alert, Card, Space, Spin, Tag, Timeline, Typography } from "antd";
+import { ArrowUpRight, CircleAlert } from "lucide-react";
 import { formatTime } from "../../utils/helpers";
 
 const { Text, Link } = Typography;
@@ -21,14 +22,19 @@ function LocationBlock({ label, location }) {
           href={`https://maps.google.com/?q=${location.lat},${location.lng}`}
           target="_blank"
         >
-          Xem bản đồ ↗
+          Xem bản đồ <ArrowUpRight size={14} aria-hidden="true" />
         </Link>
       )}
     </div>
   );
 }
 
-export default function TrackingTimeline({ checkpoints, loading, error }) {
+export default function TrackingTimeline({
+  checkpoints,
+  loading,
+  error,
+  hasCard = true,
+}) {
   const items = checkpoints.map((checkpoint, index) => {
     const currentLocation = checkpoint.currentLocation;
     const nextLocation = checkpoint.nextLocation;
@@ -37,8 +43,7 @@ export default function TrackingTimeline({ checkpoints, loading, error }) {
     const hasNextLocation = nextLocation?.name || nextLocation?.address;
 
     return {
-      color:
-        index === 0 ? "var(--app-accent)" : "var(--app-text-secondary)",
+      color: index === 0 ? "var(--app-accent)" : "var(--app-text-secondary)",
       content: (
         <Space vertical style={{ width: "100%" }}>
           <Text strong={index === 0} style={{ wordBreak: "break-word" }}>
@@ -68,7 +73,28 @@ export default function TrackingTimeline({ checkpoints, loading, error }) {
     };
   });
 
-  return (
+  const content = (
+    <>
+      {loading ? (
+        <div style={{ padding: 24, textAlign: "center" }}>
+          <Spin />
+        </div>
+      ) : error ? (
+        <Alert
+          message="Có lỗi xảy ra khi tải thông tin."
+          type="error"
+          icon={<CircleAlert size={16} aria-hidden="true" />}
+          showIcon
+        />
+      ) : checkpoints.length === 0 ? (
+        <Text type="secondary">Chưa có thông tin hành trình.</Text>
+      ) : (
+        <Timeline items={items} />
+      )}
+    </>
+  );
+
+  return hasCard ? (
     <Card
       title={
         <Space>
@@ -77,17 +103,9 @@ export default function TrackingTimeline({ checkpoints, loading, error }) {
       }
       style={{ width: "100%" }}
     >
-      {loading ? (
-        <div style={{ padding: 24, textAlign: "center" }}>
-          <Spin />
-        </div>
-      ) : error ? (
-        <Alert message="Có lỗi xảy ra khi tải thông tin." type="error" showIcon />
-      ) : checkpoints.length === 0 ? (
-        <Text type="secondary">Chưa có thông tin hành trình.</Text>
-      ) : (
-        <Timeline items={items} />
-      )}
+      {content}
     </Card>
+  ) : (
+    content
   );
 }

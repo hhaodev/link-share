@@ -1,12 +1,5 @@
-import {
-  CheckOutlined,
-  CloseOutlined,
-  CopyOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  EyeOutlined,
-} from "@ant-design/icons";
 import { Button, Empty, Input, List, message, Space, Typography } from "antd";
+import { Check, Copy, PackageSearch, Pencil, Trash2, X } from "lucide-react";
 import useTrackingListActions from "../../hooks/useTrackingListActions";
 import useTrackingNickname from "../../hooks/useTrackingNickname";
 import { timeAgo } from "../../utils/helpers";
@@ -39,17 +32,14 @@ function WatchItem({ item, onSearch, onRemove }) {
   return (
     <List.Item
       extra={
-        <Space vertical>
+        <Space vertical style={{ marginLeft: 8 }}>
           <Button
             type="text"
             danger
-            icon={<DeleteOutlined />}
+            icon={<Trash2 size={16} aria-hidden="true" />}
             loading={deleting}
             onClick={handleDelete}
             aria-label="Dừng theo dõi"
-            style={{
-              background: "#2b2b2b34",
-            }}
           />
         </Space>
       }
@@ -57,6 +47,7 @@ function WatchItem({ item, onSearch, onRemove }) {
       <div
         style={{
           display: "flex",
+          flex: 1,
           flexDirection: "column",
           gap: 2,
           minWidth: 0,
@@ -84,7 +75,7 @@ function WatchItem({ item, onSearch, onRemove }) {
                   <Button
                     type="text"
                     size="small"
-                    icon={<CheckOutlined />}
+                    icon={<Check size={16} aria-hidden="true" />}
                     loading={nicknameEditor.saving}
                     aria-label="Lưu tên gợi nhớ"
                     onClick={nicknameEditor.saveNickname}
@@ -92,7 +83,7 @@ function WatchItem({ item, onSearch, onRemove }) {
                   <Button
                     type="text"
                     size="small"
-                    icon={<CloseOutlined />}
+                    icon={<X size={16} aria-hidden="true" />}
                     disabled={nicknameEditor.saving}
                     aria-label="Hủy đổi tên"
                     onClick={nicknameEditor.cancelEditing}
@@ -114,8 +105,7 @@ function WatchItem({ item, onSearch, onRemove }) {
               </Text>
               <Button
                 type="text"
-                size="small"
-                icon={<EditOutlined />}
+                icon={<Pencil size={16} aria-hidden="true" />}
                 onClick={nicknameEditor.startEditing}
                 aria-label="Đặt tên gợi nhớ"
               />
@@ -128,16 +118,14 @@ function WatchItem({ item, onSearch, onRemove }) {
           </Text>
           <Button
             type="text"
-            size="small"
-            icon={<CopyOutlined />}
+            icon={<Copy size={16} aria-hidden="true" />}
             onClick={handleCopyTrackingNumber}
             aria-label="Sao chép mã vận đơn"
           />
           {!nicknameEditor.editing && !item.nickname && (
             <Button
               type="text"
-              size="small"
-              icon={<EditOutlined />}
+              icon={<Pencil size={16} aria-hidden="true" />}
               onClick={nicknameEditor.startEditing}
               aria-label="Đặt tên gợi nhớ"
             />

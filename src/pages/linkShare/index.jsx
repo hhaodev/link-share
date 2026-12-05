@@ -1,4 +1,5 @@
 import { Empty, message, Spin } from "antd";
+import { Link2 } from "lucide-react";
 import {
   collection,
   doc,
@@ -55,6 +56,8 @@ const LinkShare = () => {
       ) : boxes.length === 0 ? (
         <Empty
           description="Chưa có box nào. Tạo một box để bắt đầu!"
+          image={<Link2 size={36} aria-hidden="true" />}
+          imageStyle={{ height: 36 }}
           style={{ marginTop: 60 }}
         />
       ) : (

@@ -1,5 +1,5 @@
-import { Button, List, Space, Typography } from "antd";
-import { DeleteOutlined } from "@ant-design/icons";
+import { Button, Empty, List, Space, Typography } from "antd";
+import { Trash2 } from "lucide-react";
 import useTrackingListActions from "../../hooks/useTrackingListActions";
 
 const { Text } = Typography;
@@ -19,18 +19,14 @@ function HistoryItem({ item, watchedItems, onSearch, onDelete }) {
   return (
     <List.Item
       extra={
-        <Space vertical>
+        <Space vertical style={{ marginLeft: 8 }}>
           <Button
             type="text"
             danger
-            icon={<DeleteOutlined />}
+            icon={<Trash2 size={16} aria-hidden="true" />}
             loading={deleting}
             onClick={handleDelete}
             aria-label="Xóa khỏi lịch sử"
-            style={{
-              background: "#2b2b2b34",
-              flexShrink: 0,
-            }}
           />
         </Space>
       }
@@ -49,7 +45,14 @@ export default function HistoryList({
   onSearch,
   onDelete,
 }) {
-  if (items.length === 0) return null;
+  if (items.length === 0) {
+    return (
+      <Empty
+        description="Chưa có lịch sử tra cứu nào"
+        image={Empty.PRESENTED_IMAGE_SIMPLE}
+      />
+    );
+  }
 
   return (
     <List

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, Input, message, Space } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
+import { Plus } from "lucide-react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "../../firebase";
 
@@ -40,7 +40,7 @@ export default function CreateBoxForm() {
       />
       <Button
         type="primary"
-        icon={<PlusOutlined />}
+        icon={<Plus size={16} aria-hidden="true" />}
         loading={creating}
         disabled={!name.trim()}
         onClick={handleSubmit}

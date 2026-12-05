@@ -12,8 +12,10 @@ import "./App.css";
 
 import AppHeader from "./components/AppHeader";
 import { GlobalContext } from "./contexts/GlobalContext";
-import { useLocalState } from "./hooks/useLocalState";
+import UserProvider from "./contexts/UserProvider";
 import { useQueryState } from "./hooks/useQueryState";
+import PackageSpace from "./pages/packageSpace";
+import { useQueryLocalState } from "./hooks/useQueryLocalState";
 
 const LinkShare = lazy(() => import("./pages/linkShare"));
 const PackageTracker = lazy(() => import("./pages/packageTracker"));
@@ -52,7 +54,10 @@ function isIOSDevice() {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useQueryState("platform", "packagetracker");
+  const [activeTab, setActiveTab] = useQueryLocalState(
+    "platform",
+    "packagetracker",
+  );
   const [trackingNumber, setTrackingNumber] = useQueryState("tracking", "");
   const [activeViewTab, setActiveViewTab] = useQueryState("space", "watch");
   const [, startTransition] = useTransition();
@@ -128,7 +133,6 @@ export default function App() {
     return () => window.clearTimeout(timeoutId);
   }, [isLoadingExiting]);
 
-  // iPhone/iPad cần hướng dẫn cài đặt thủ công.
   const shouldShowInstallGuide = isIOS && !isAppInstalled;
 
   function markAppInstalled() {
@@ -183,51 +187,58 @@ export default function App() {
       case "linksharing":
         return <LinkShare />;
       case "packagetracker":
+        return <PackageTracker />;
+      case "packagespace":
+        return <PackageSpace />;
       default:
         return <PackageTracker />;
     }
   };
 
   return (
-    <GlobalContext.Provider
-      value={{
-        activeTab,
-        setActiveTab,
+    <UserProvider>
+      <GlobalContext.Provider
+        value={{
+          activeTab,
+          setActiveTab,
 
-        trackingNumber,
-        setTrackingNumber,
+          trackingNumber,
+          setTrackingNumber,
 
-        activeViewTab,
-        setActiveViewTab,
+          activeViewTab,
+          setActiveViewTab,
 
-        installPrompt,
-        setInstallPrompt,
+          installPrompt,
+          setInstallPrompt,
 
-        isAppInstalled,
-        markAppInstalled,
+          isAppInstalled,
+          markAppInstalled,
 
-        isIOS,
-        shouldShowInstallGuide,
-      }}
-    >
-      <Layout className="app-layout">
-        <AppHeader activeTab={activeTab} onTabChange={handleTabChange} />
-        <Content className="app-content">
-          <Suspense fallback={<LoadingFallbackMarker onShow={showLoading} />}>
-            {renderContent()}
-            <LoadedContentMarker onLoad={finishLoading} />
-          </Suspense>
-        </Content>
-      </Layout>
-      {isLoadingVisible && (
-        <div
-          className={`app-loading-fallback${isLoadingExiting ? " app-loading-fallback--exiting" : ""}`}
-          aria-hidden="true"
-        >
-          <img src="/icon-512.png" alt="" width="100" height="100" />
-          <div className="app-loading-credit">dev by HaoDev</div>
-        </div>
-      )}
-    </GlobalContext.Provider>
+          isIOS,
+          shouldShowInstallGuide,
+        }}
+      >
+        <Layout className="app-layout">
+          <AppHeader activeTab={activeTab} onTabChange={handleTabChange} />
+          <Content className="app-content">
+            <Suspense fallback={<LoadingFallbackMarker onShow={showLoading} />}>
+              {renderContent()}
+              <LoadedContentMarker onLoad={finishLoading} />
+            </Suspense>
+          </Content>
+        </Layout>
+        {isLoadingVisible && (
+          <div
+            className={`app-loading-fallback${isLoadingExiting ? " app-loading-fallback--exiting" : ""}`}
+            aria-hidden="true"
+          >
+            <div className="app-loading-icon">
+              <img src="/icon-512.png" alt="" width="100" height="100" />
+            </div>
+            <div className="app-loading-credit">dev by HaoDev</div>
+          </div>
+        )}
+      </GlobalContext.Provider>
+    </UserProvider>
   );
 }
