@@ -570,15 +570,11 @@
 }
 
 .package-orders-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  display: flex;
   align-items: center;
+  gap: 12px;
   padding: 12px;
   border-bottom: 1px solid var(--app-border-subtle);
-}
-
-.package-order-filter-trigger {
-  white-space: nowrap;
 }
 
 .package-order-filter-trigger.is-active {
@@ -799,14 +795,6 @@
 
   .package-summary {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .package-orders-toolbar {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .package-order-filter-trigger {
-    width: 100%;
   }
 }
 

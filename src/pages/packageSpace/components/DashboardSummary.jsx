@@ -55,7 +55,7 @@ export default function DashboardSummary({ values, userId }) {
   return (
     <div className="package-summary-section">
       <div className="package-summary-heading">
-        <span className="package-summary-heading-label">Dòng tiền</span>
+        <span className="package-summary-heading-label">Tổng quan</span>
         <Popover
           trigger="click"
           placement="bottomRight"
@@ -86,11 +86,10 @@ export default function DashboardSummary({ values, userId }) {
           }
         >
           <Button
+            className="tracker-settings-button"
             icon={<Settings2 size={16} aria-hidden="true" />}
             aria-label="Cấu hình thẻ tổng quan"
-          >
-            Cấu hình
-          </Button>
+          />
         </Popover>
       </div>
       <section className="package-summary" aria-label="Tổng quan đơn hàng">

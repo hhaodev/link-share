@@ -162,6 +162,17 @@ const orderColumns = [
     },
   },
   {
+    title: "Lợi nhuận",
+    key: "profit",
+    render: (_, order) => {
+      return toVND(
+        order?.salePrice -
+          order?.cost +
+          calculateAdditionalCostAdjustment(order),
+      );
+    },
+  },
+  {
     title: "Trạng thái đơn hàng",
     dataIndex: "orderStatus",
     key: "orderStatus",
@@ -228,6 +239,7 @@ const defaultVisibleColumnKeys = [
   "product",
   "orderStatus",
   "prices",
+  "profit",
   "paymentStatus",
   "recipient",
   "receivedAddress",
@@ -292,19 +304,19 @@ export default function OrderList({
   return (
     <section className="package-orders" aria-label="Danh sách đơn hàng">
       <div className="package-orders-toolbar">
+        <Input
+          allowClear
+          placeholder="Tìm mã vận đơn / sản phẩm / người nhận / SĐT"
+          value={search}
+          onChange={(event) => onSearchChange(event.target.value)}
+          aria-label="Tìm kiếm đơn hàng"
+          size="large"
+        />
         <Space.Compact>
           <ColumnConfigFilter
             columns={tableColumns?.map(({ key, title }) => ({ key, title }))}
             visibleKeys={visibleColumnKeys}
             onChange={setVisibleColumnKeys}
-          />
-          <Input
-            allowClear
-            placeholder="Tìm mã vận đơn / sản phẩm / người nhận / SĐT"
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
-            aria-label="Tìm kiếm đơn hàng"
-            size="large"
           />
           <OrderFilterPanel
             orders={orders}
@@ -315,14 +327,11 @@ export default function OrderList({
             onApply={onApplyFilters}
           />
           <Button
-            className="package-orders-add-button"
             type="primary"
             size="large"
             icon={<Plus size={16} aria-hidden="true" />}
             onClick={onAdd}
-          >
-            Thêm đơn hàng
-          </Button>
+          />
         </Space.Compact>
       </div>
 
