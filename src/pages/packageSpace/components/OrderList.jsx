@@ -122,7 +122,18 @@ const orderColumns = [
     title: "Sản phẩm",
     dataIndex: "product",
     key: "product",
-    render: (value) => <Typography.Text>{value}</Typography.Text>,
+    render: (value, order) => {
+      return (
+        <div className="package-order-products">
+          <Typography.Text>{value}</Typography.Text>
+          {order?.distributor && (
+            <Typography.Text type="secondary">
+              {order?.distributor}
+            </Typography.Text>
+          )}
+        </div>
+      );
+    },
   },
   {
     title: "Giá vốn & giá thu",

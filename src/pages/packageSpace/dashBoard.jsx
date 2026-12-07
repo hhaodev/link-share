@@ -176,6 +176,7 @@ export default function DashBoard() {
       orderNumber: order.orderNumber ?? "",
       trackingNumber: order.trackingNumber ?? "",
       product: order.product ?? "",
+      distributor: order.distributor ?? "",
       orderStatus: order.orderStatus ?? "Đang chuẩn bị",
       cost: order.cost ?? null,
       otherFees: Array.isArray(order.otherFees)
@@ -204,6 +205,7 @@ export default function DashBoard() {
         orderNumber: values.orderNumber?.trim() || null,
         trackingNumber: values.trackingNumber?.trim() || null,
         product: values.product?.trim() || null,
+        distributor: values.distributor?.trim() || null,
         orderStatus: values.orderStatus,
         cost: values.cost ?? null,
         otherFees: (values.otherFees ?? [])

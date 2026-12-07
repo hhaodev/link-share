@@ -736,7 +736,8 @@
 .package-order-tracking,
 .package-order-prices,
 .package-order-recipient,
-.package-order-date {
+.package-order-date,
+.package-order-products {
   display: flex;
   flex-direction: column;
   gap: 4px;
