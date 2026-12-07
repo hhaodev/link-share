@@ -4,7 +4,6 @@ import {
   Card,
   Empty,
   Input,
-  message,
   Space,
   Spin,
   Typography,
@@ -22,10 +21,12 @@ import {
 } from "firebase/firestore";
 import { useEffect, useRef, useState } from "react";
 import { db } from "../../firebase";
+import useAntMessage from "../../hooks/useAntMessage";
 import { isValidUrl } from "../../utils/helpers";
 import LinkItem from "./LinkItem";
 
 export default function Box({ box, onDelete, isDeleting }) {
+  const message = useAntMessage();
   const [links, setLinks] = useState([]);
   const [loadingLinks, setLoadingLinks] = useState(true);
   const [inputUrl, setInputUrl] = useState("");

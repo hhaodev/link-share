@@ -1,6 +1,7 @@
-import { Button, Checkbox, Popover, Typography, message } from "antd";
+import { Button, Checkbox, Popover, Typography } from "antd";
 import { useEffect, useState } from "react";
 import { Settings2 } from "lucide-react";
+import useAntMessage from "../../../hooks/useAntMessage";
 import { summaryCards } from "../dashboardConfig";
 import WalletSummaryCard from "./WalletSummaryCard";
 
@@ -29,6 +30,7 @@ function readVisibleKeys(storageKey) {
 }
 
 export default function DashboardSummary({ values, userId }) {
+  const message = useAntMessage();
   const storageKey = preferenceKey(userId);
   const [visibleKeys, setVisibleKeys] = useState(getDefaultVisibleKeys);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);

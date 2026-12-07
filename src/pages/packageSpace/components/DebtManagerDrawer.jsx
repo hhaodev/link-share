@@ -13,7 +13,6 @@ import {
   Table,
   Tag,
   Typography,
-  message,
 } from "antd";
 import {
   addDoc,
@@ -26,6 +25,7 @@ import {
 import dayjs from "dayjs";
 import { useMemo, useState } from "react";
 import { db } from "../../../firebase";
+import useAntMessage from "../../../hooks/useAntMessage";
 import useUserCollection from "../../../hooks/useUserCollection";
 import { toVND } from "../../../utils/helpers";
 import { formatCurrencyInput, parseCurrencyInput } from "../dashboardConfig";
@@ -51,6 +51,7 @@ function getDebtDateLabel(value) {
 }
 
 export default function DebtManagerDrawer({ userId, open, balance, onClose }) {
+  const message = useAntMessage();
   const {
     items: debts,
     loading,

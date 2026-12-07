@@ -1,4 +1,4 @@
-import { Empty, message, Spin } from "antd";
+import { Empty, Spin } from "antd";
 import { Link2 } from "lucide-react";
 import {
   collection,
@@ -10,11 +10,13 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { useEffect, useState } from "react";
+import useAntMessage from "../../hooks/useAntMessage";
 import Box from "./Box";
 import CreateBoxForm from "./CreateBoxForm";
 import { db } from "../../firebase";
 
 const LinkShare = () => {
+  const message = useAntMessage();
   const [boxes, setBoxes] = useState([]);
   const [loadingBoxes, setLoadingBoxes] = useState(true);
   const [deletingBoxIds, setDeletingBoxIds] = useState(new Set());

@@ -1,6 +1,7 @@
-import { Button, Card, Space, Tag, Typography, message } from "antd";
+import { Button, Card, Space, Tag, Typography } from "antd";
 import { ArrowLeft, Bell, Copy, Share2 } from "lucide-react";
 import spxLogo from "../../assets/spx-logo.png";
+import useAntMessage from "../../hooks/useAntMessage";
 import { timeAgo } from "../../utils/helpers";
 
 const { Text } = Typography;
@@ -20,6 +21,8 @@ export default function TrackingSummary({
   error,
   searchLoading,
 }) {
+  const message = useAntMessage();
+
   async function handleCopyTrackingNumber() {
     try {
       await navigator.clipboard.writeText(trackingNumber);

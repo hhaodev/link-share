@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Button, Input, message, Space } from "antd";
+import { Button, Input, Space } from "antd";
 import { Plus } from "lucide-react";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { db } from "../../firebase";
+import useAntMessage from "../../hooks/useAntMessage";
 
 export default function CreateBoxForm() {
+  const message = useAntMessage();
   const [name, setName] = useState("");
   const [creating, setCreating] = useState(false);
 

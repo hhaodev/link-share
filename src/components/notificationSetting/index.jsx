@@ -1,16 +1,18 @@
 import { useState } from "react";
-import { Switch, message } from "antd";
+import { Switch } from "antd";
 import {
   disableNotification,
   enableNotification,
 } from "../../firebase/notification";
 import { useUser } from "../../contexts/UserContext";
+import useAntMessage from "../../hooks/useAntMessage";
 
 export default function NotificationSettings({
   enabled,
   onChange,
   loadingProps,
 }) {
+  const message = useAntMessage();
   const user = useUser();
   const [loading, setLoading] = useState(false);
 

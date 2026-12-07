@@ -1,10 +1,11 @@
-import { message } from "antd";
 import { doc, updateDoc } from "firebase/firestore";
 import { useState } from "react";
 import { useUser } from "../contexts/UserContext";
 import { db } from "../firebase";
+import useAntMessage from "./useAntMessage";
 
 export default function useTrackingNickname(trackingNumber, currentNickname) {
+  const message = useAntMessage();
   const user = useUser();
   const [editing, setEditing] = useState(false);
   const [nickname, setNickname] = useState("");

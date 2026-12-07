@@ -1,4 +1,4 @@
-import { message, Form } from "antd";
+import { Form } from "antd";
 import {
   addDoc,
   collection,
@@ -13,6 +13,7 @@ import AccountBar from "../../components/AccountBar";
 import { useUser } from "../../contexts/UserContext";
 import { db } from "../../firebase";
 import useUserCollection from "../../hooks/useUserCollection";
+import useAntMessage from "../../hooks/useAntMessage";
 import { toVND } from "../../utils/helpers";
 import { fetchTracking } from "../../utils/spxApi";
 import DashboardSummary from "./components/DashboardSummary";
@@ -38,6 +39,7 @@ function isWithinDateRange(value, range) {
 }
 
 export default function DashBoard() {
+  const message = useAntMessage();
   const user = useUser();
   const {
     items: orders,

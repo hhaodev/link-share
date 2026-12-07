@@ -1,5 +1,6 @@
-import { Button, Input, message, Modal, Space, Typography } from "antd";
+import { Button, Input, Modal, Space, Typography } from "antd";
 import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import useAntMessage from "../../hooks/useAntMessage";
 
 function findTrackingNumber(text) {
   return text.match(/\bSPX[A-Z0-9]{8,}\b/i)?.[0].toUpperCase() ?? "";
@@ -9,6 +10,7 @@ const TrackingForm = forwardRef(function TrackingForm(
   { onSearch, loading },
   ref,
 ) {
+  const message = useAntMessage();
   const [input, setInput] = useState("");
   const [clipboardTrackingNumber, setClipboardTrackingNumber] = useState("");
   const [readingClipboard, setReadingClipboard] = useState(false);

@@ -1,12 +1,14 @@
-import { Button, Empty, Input, List, message, Space, Typography } from "antd";
+import { Button, Empty, Input, List, Space, Typography } from "antd";
 import { Check, Copy, PackageSearch, Pencil, Trash2, X } from "lucide-react";
 import useTrackingListActions from "../../hooks/useTrackingListActions";
+import useAntMessage from "../../hooks/useAntMessage";
 import useTrackingNickname from "../../hooks/useTrackingNickname";
 import { timeAgo } from "../../utils/helpers";
 
 const { Text } = Typography;
 
 function WatchItem({ item, onSearch, onRemove }) {
+  const message = useAntMessage();
   const { deleting, searching, handleDelete, handleSearch } =
     useTrackingListActions({
       collectionName: "watchlist",

@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { Button, message, Space, Typography } from "antd";
+import { Button, Space, Typography } from "antd";
 import { Copy, Trash2 } from "lucide-react";
 import { deleteDoc, doc } from "firebase/firestore";
 import { db } from "../../firebase";
+import useAntMessage from "../../hooks/useAntMessage";
 import { timeAgo, getDomain } from "../../utils/helpers";
 
 export default function LinkItem({ link, boxId }) {
+  const message = useAntMessage();
   const [copied, setCopied] = useState(false);
   const [deleting, setDeleting] = useState(false);
 

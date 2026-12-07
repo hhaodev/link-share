@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { deleteDoc, doc, serverTimestamp, setDoc } from "firebase/firestore";
-import { message, Space } from "antd";
+import { Space } from "antd";
 import { useUser } from "../../contexts/UserContext";
 import { db } from "../../firebase";
+import useAntMessage from "../../hooks/useAntMessage";
 import TrackingNickname from "./TrackingNickname";
 import TrackingSummary from "./TrackingSummary";
 import TrackingTimeline from "./TrackingTimeline";
@@ -19,6 +20,7 @@ export default function TrackingDetail({
   error,
   watchList,
 }) {
+  const message = useAntMessage();
   const user = useUser();
   const { trackingNumber, status } = result;
   const checkpoints = result.checkpoints ?? [];

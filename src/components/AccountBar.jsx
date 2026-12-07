@@ -8,7 +8,6 @@ import {
   Switch,
   Tag,
   Typography,
-  message,
 } from "antd";
 import { Bell, CircleAlert, Download, LogOut, Settings } from "lucide-react";
 import { signOut } from "firebase/auth";
@@ -18,6 +17,7 @@ import NotificationSettings from "./notificationSetting";
 import { useGlobal } from "../contexts/GlobalContext";
 import { useUser, useUserContext } from "../contexts/UserContext";
 import { auth, db } from "../firebase";
+import useAntMessage from "../hooks/useAntMessage";
 import {
   disableNotification,
   enableNotification,
@@ -26,6 +26,7 @@ import { useLocalState } from "../hooks/useLocalState";
 import LoginScreen from "./LoginScreen";
 
 const AccountBar = forwardRef(function AccountBar(props, ref) {
+  const message = useAntMessage();
   const user = useUser();
   const { installPrompt, setInstallPrompt, isAppInstalled, markAppInstalled } =
     useGlobal();

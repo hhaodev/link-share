@@ -1,8 +1,8 @@
-import { message } from "antd";
 import { deleteDoc, doc } from "firebase/firestore";
 import { useState } from "react";
 import { useUser } from "../contexts/UserContext";
 import { db } from "../firebase";
+import useAntMessage from "./useAntMessage";
 
 export default function useTrackingListActions({
   collectionName,
@@ -10,6 +10,7 @@ export default function useTrackingListActions({
   onSearch,
   onDelete,
 }) {
+  const message = useAntMessage();
   const user = useUser();
   const [deleting, setDeleting] = useState(false);
   const [searching, setSearching] = useState(false);

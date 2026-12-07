@@ -1,4 +1,4 @@
-import { ConfigProvider, theme } from "antd";
+import { App as AntdApp, ConfigProvider, theme } from "antd";
 import viVN from "antd/locale/vi_VN";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
@@ -24,6 +24,8 @@ createRoot(document.getElementById("root")).render(
       },
     }}
   >
-    <App />
+    <AntdApp>
+      <App />
+    </AntdApp>
   </ConfigProvider>,
 );
