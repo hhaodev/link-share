@@ -38,7 +38,7 @@ export default function LinkItem({ link, boxId }) {
         display: "flex",
         alignItems: "center",
         gap: 8,
-        padding: "7px 12px",
+        padding: "7px 0px",
         opacity: deleting ? 0.4 : 1,
         transition: "opacity 0.2s",
       }}
