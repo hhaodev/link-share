@@ -122,6 +122,7 @@ const orderColumns = [
     title: "Sản phẩm",
     dataIndex: "product",
     key: "product",
+    render: (value) => <Typography.Text>{value}</Typography.Text>,
   },
   {
     title: "Giá vốn & giá thu",
@@ -165,10 +166,14 @@ const orderColumns = [
     title: "Lợi nhuận",
     key: "profit",
     render: (_, order) => {
-      return toVND(
-        order?.salePrice -
-          order?.cost +
-          calculateAdditionalCostAdjustment(order),
+      return (
+        <Typography.Text>
+          {toVND(
+            order?.salePrice -
+              order?.cost +
+              calculateAdditionalCostAdjustment(order),
+          )}
+        </Typography.Text>
       );
     },
   },
@@ -176,7 +181,12 @@ const orderColumns = [
     title: "Trạng thái đơn hàng",
     dataIndex: "orderStatus",
     key: "orderStatus",
-    render: (status) => status && <Tag>{status}</Tag>,
+    render: (status) =>
+      status && (
+        <Tag>
+          <Typography.Text>{status}</Typography.Text>
+        </Tag>
+      ),
   },
   {
     title: "Trạng thái thu tiền",
@@ -184,7 +194,13 @@ const orderColumns = [
     key: "paymentStatus",
     render: (status) =>
       status && (
-        <Tag color={status === "Đã thu tiền" ? "green" : "red"}>{status}</Tag>
+        <Tag>
+          <Typography.Text
+            style={{ color: status === "Đã thu tiền" ? "green" : "red" }}
+          >
+            {status}
+          </Typography.Text>
+        </Tag>
       ),
   },
   {
@@ -208,6 +224,7 @@ const orderColumns = [
     title: "Địa chỉ nhận hàng",
     key: "receivedAddress",
     dataIndex: "receivedAddress",
+    render: (value) => <Typography.Text>{value}</Typography.Text>,
   },
   {
     title: "Ngày đặt & nhận",
