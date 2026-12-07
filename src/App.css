@@ -788,6 +788,14 @@
 }
 
 @media (max-width: 760px) {
+  .app-content {
+    padding: 28px 28px 36px;
+  }
+
+  .app-header-inner {
+    padding: 0 28px;
+  }
+
   .app-navigation .ant-segmented-item-label {
     gap: 4px;
     padding-inline: 8px;
@@ -799,6 +807,14 @@
 }
 
 @media (max-width: 520px) {
+  .app-content {
+    padding: 28px 16px 36px;
+  }
+
+  .app-header-inner {
+    padding: 0 16px;
+  }
+
   .app-navigation .ant-segmented-item-label {
     min-height: 32px;
     padding-inline: 8px;
