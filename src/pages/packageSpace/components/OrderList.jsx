@@ -76,9 +76,22 @@ function OrderActions({ order, onEdit, onShare, onDelete }) {
 function OrderTrackingNumber({ order, onOpen, onCopy }) {
   return (
     <div className="package-order-tracking">
-      {order.orderNumber && (
-        <Typography.Text type="secondary">{order.orderNumber}</Typography.Text>
-      )}
+      <div className="package-order-tracking-actions">
+        {order.orderNumber && (
+          <Typography.Text type="secondary">
+            {order.orderNumber}
+          </Typography.Text>
+        )}
+        {order.orderNumber && (
+          <Button
+            type="text"
+            size="small"
+            icon={<Copy size={15} aria-hidden="true" />}
+            aria-label={`Sao chép mã đơn hàng ${order.orderNumber}`}
+            onClick={() => onCopy(order.orderNumber, "mã đơn hàng")}
+          />
+        )}
+      </div>
       <div className="package-order-tracking-actions">
         <Button
           className="package-order-tracking-link"
@@ -94,7 +107,7 @@ function OrderTrackingNumber({ order, onOpen, onCopy }) {
             size="small"
             icon={<Copy size={15} aria-hidden="true" />}
             aria-label={`Sao chép mã vận đơn ${order.trackingNumber}`}
-            onClick={() => onCopy(order.trackingNumber)}
+            onClick={() => onCopy(order.trackingNumber, "mã vận đơn")}
           />
         )}
       </div>

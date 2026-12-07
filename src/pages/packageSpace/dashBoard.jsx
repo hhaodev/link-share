@@ -328,13 +328,13 @@ export default function DashBoard() {
     setTrackingLoading(false);
   }
 
-  async function handleCopyTrackingNumber(trackingNumber) {
+  async function handleCopyTrackingNumber(trackingNumber, text) {
     try {
       await navigator.clipboard?.writeText(trackingNumber);
-      message.success("Đã sao chép mã vận đơn");
+      message.success(`Đã sao chép ${text}`);
     } catch (error) {
       console.error("Failed to copy tracking number:", error);
-      message.error("Không thể sao chép mã vận đơn");
+      message.error(`Không thể sao chép ${text}`);
     }
   }
 
