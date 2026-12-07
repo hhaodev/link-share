@@ -1,0 +1,224 @@
+import {
+  Button,
+  DatePicker,
+  Drawer,
+  Form,
+  Input,
+  InputNumber,
+  Select,
+  Typography,
+} from "antd";
+import { Plus, Trash2 } from "lucide-react";
+import {
+  formatCurrencyInput,
+  parseCurrencyInput,
+  orderStatusOptions,
+  paymentStatusOptions,
+} from "../dashboardConfig";
+
+function CostOperatorToggle({ value = "+", onChange, index }) {
+  const isSubtraction = value === "-";
+
+  return (
+    <Button
+      className="package-order-cost-operator"
+      htmlType="button"
+      size="large"
+      type="default"
+      aria-label={`Đổi phép tính chi phí ${index + 1}`}
+      aria-pressed={isSubtraction}
+      onClick={() => onChange?.(isSubtraction ? "+" : "-")}
+    >
+      <span className="package-order-cost-operator-symbol">
+        {isSubtraction ? "−" : "+"}
+      </span>
+    </Button>
+  );
+}
+
+export default function OrderFormDrawer({
+  form,
+  open,
+  editingOrder,
+  saving,
+  onClose,
+  onSave,
+}) {
+  return (
+    <Drawer
+      title={editingOrder ? "Chỉnh sửa đơn hàng" : "Thêm đơn hàng"}
+      open={open}
+      onClose={onClose}
+      size="min(100%, 760px)"
+      closable={!saving}
+      mask={{
+        closable: !saving,
+      }}
+      keyboard={!saving}
+      destroyOnHidden
+      footer={
+        <div className="package-order-drawer-footer">
+          <Button size="large" onClick={onClose} disabled={saving}>
+            Hủy
+          </Button>
+          <Button
+            size="large"
+            type="primary"
+            onClick={() => form.submit()}
+            loading={saving}
+          >
+            Lưu đơn hàng
+          </Button>
+        </div>
+      }
+    >
+      <Form
+        form={form}
+        layout="vertical"
+        onFinish={onSave}
+        initialValues={{
+          orderStatus: "Đang chuẩn bị",
+          paymentStatus: "Chưa thu tiền",
+          otherFees: [],
+        }}
+      >
+        <div className="package-order-form-grid">
+          <Form.Item label="Mã vận đơn" name="trackingNumber">
+            <Input placeholder="Mã vận đơn" maxLength={100} size="large" />
+          </Form.Item>
+          <Form.Item label="Mã đơn hàng" name="orderNumber">
+            <Input placeholder="Mã đơn hàng" maxLength={100} size="large" />
+          </Form.Item>
+          <Form.Item
+            // className="package-order-form-wide"
+            label="Sản phẩm"
+            name="product"
+          >
+            <Input placeholder="Sản phẩm" maxLength={200} size="large" />
+          </Form.Item>
+          <Form.Item
+            // className="package-order-form-wide"
+            label="Nhà phân phối"
+            name="distributor"
+          >
+            <Input placeholder="Nhà phân phối" maxLength={100} size="large" />
+          </Form.Item>
+          <Form.Item label="Trạng thái đơn hàng" name="orderStatus">
+            <Select options={orderStatusOptions} size="large" />
+          </Form.Item>
+          <Form.Item label="Trạng thái thu tiền" name="paymentStatus">
+            <Select options={paymentStatusOptions} size="large" />
+          </Form.Item>
+          <Form.Item label="Giá vốn" name="cost">
+            <InputNumber
+              className="package-order-amount-input"
+              min={0}
+              precision={0}
+              placeholder="0"
+              addonAfter="₫"
+              formatter={formatCurrencyInput}
+              parser={parseCurrencyInput}
+              size="large"
+            />
+          </Form.Item>
+          <Form.Item label="Giá thu" name="salePrice">
+            <InputNumber
+              className="package-order-amount-input"
+              min={0}
+              precision={0}
+              placeholder="0"
+              addonAfter="₫"
+              formatter={formatCurrencyInput}
+              parser={parseCurrencyInput}
+              size="large"
+            />
+          </Form.Item>
+          <div className="package-order-extra-cost-section package-order-form-wide">
+            <div className="package-order-extra-cost-heading">
+              <Typography.Text strong>Chi phí khác</Typography.Text>
+            </div>
+            <Form.List name="otherFees">
+              {(fields, { add, remove }) => (
+                <div className="package-order-extra-cost-list">
+                  {fields.map((field, index) => (
+                    <div
+                      className="package-order-extra-cost-row"
+                      key={field.key}
+                    >
+                      <div className="package-order-extra-cost">
+                        <Form.Item name={[field.name, "operator"]} noStyle>
+                          <CostOperatorToggle index={index} />
+                        </Form.Item>
+                        <Form.Item name={[field.name, "amount"]} noStyle>
+                          <InputNumber
+                            className="package-order-amount-input"
+                            min={0}
+                            precision={0}
+                            placeholder="Số tiền"
+                            addonAfter="₫"
+                            formatter={formatCurrencyInput}
+                            parser={parseCurrencyInput}
+                            size="large"
+                            aria-label={`Số tiền chi phí ${index + 1}`}
+                          />
+                        </Form.Item>
+                      </div>
+                      <Button
+                        type="text"
+                        danger
+                        icon={<Trash2 size={16} aria-hidden="true" />}
+                        aria-label={`Xóa chi phí ${index + 1}`}
+                        onClick={() => remove(field.name)}
+                      />
+                    </div>
+                  ))}
+                  <Button
+                    className="package-order-add-cost"
+                    icon={<Plus size={16} aria-hidden="true" />}
+                    onClick={() => add({ operator: "+", amount: null })}
+                  >
+                    Thêm chi phí khác
+                  </Button>
+                </div>
+              )}
+            </Form.List>
+          </div>
+          <Form.Item label="Người nhận" name="recipient">
+            <Input placeholder="Tên người nhận" maxLength={120} size="large" />
+          </Form.Item>
+          <Form.Item label="Số điện thoại" name="phone">
+            <Input
+              placeholder="Số điện thoại người nhận"
+              maxLength={30}
+              size="large"
+              type="number"
+            />
+          </Form.Item>
+          <Form.Item
+            className="package-order-form-wide"
+            label="Địa chỉ nhận hàng"
+            name="receivedAddress"
+          >
+            <Input placeholder="Địa chỉ nhận hàng" size="large" />
+          </Form.Item>
+          <Form.Item label="Ngày đặt hàng" name="orderDate">
+            <DatePicker
+              className="package-order-date-input"
+              placeholder="Chọn ngày đặt hàng"
+              format="DD/MM/YYYY"
+              size="large"
+            />
+          </Form.Item>
+          <Form.Item label="Ngày nhận hàng" name="receivedDate">
+            <DatePicker
+              className="package-order-date-input"
+              placeholder="Chọn ngày nhận hàng"
+              format="DD/MM/YYYY"
+              size="large"
+            />
+          </Form.Item>
+        </div>
+      </Form>
+    </Drawer>
+  );
+}

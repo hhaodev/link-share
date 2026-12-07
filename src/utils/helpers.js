@@ -46,6 +46,16 @@ export function formatTime(raw, includeYear = true) {
   });
 }
 
+/** Format a date as dd/mm/yyyy, matching the date picker display. */
+export function formatDate(raw) {
+  if (!raw) return "";
+  const date = raw instanceof Date ? raw : new Date(raw);
+  if (isNaN(date)) return "";
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  return `${day}/${month}/${date.getFullYear()}`;
+}
+
 // ─── URL ──────────────────────────────────────────────────────────────────────
 
 export function isValidUrl(str) {
@@ -83,3 +93,5 @@ export const toVND = (value) => {
     currency: "VND",
   }).format(value);
 };
+
+

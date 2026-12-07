@@ -1,22 +1,4 @@
-import {
-  Alert,
-  Button,
-  Card,
-  Drawer,
-  Dropdown,
-  Empty,
-  Form,
-  Input,
-  InputNumber,
-  Modal,
-  Popover,
-  Select,
-  Spin,
-  Table,
-  Tag,
-  Typography,
-  message,
-} from "antd";
+import { message, Form } from "antd";
 import {
   addDoc,
   collection,
@@ -25,22 +7,7 @@ import {
   serverTimestamp,
   updateDoc,
 } from "firebase/firestore";
-import {
-  BadgeCheck,
-  Banknote,
-  Copy,
-  Clock3,
-  Filter,
-  HandCoins,
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  Receipt,
-  Share2,
-  Trash2,
-  TrendingUp,
-  Wallet,
-} from "lucide-react";
+import dayjs from "dayjs";
 import { useMemo, useRef, useState } from "react";
 import AccountBar from "../../components/AccountBar";
 import { useUser } from "../../contexts/UserContext";
@@ -48,279 +15,27 @@ import { db } from "../../firebase";
 import useUserCollection from "../../hooks/useUserCollection";
 import { toVND } from "../../utils/helpers";
 import { fetchTracking } from "../../utils/spxApi";
-import TrackingTimeline from "../packageTracker/TrackingTimeline";
+import DashboardSummary from "./components/DashboardSummary";
+import DeleteOrderModal from "./components/DeleteOrderModal";
+import OrderFormDrawer from "./components/OrderFormDrawer";
+import OrderList from "./components/OrderList";
+import TrackingDrawer from "./components/TrackingDrawer";
+import { calculateAdditionalCostAdjustment } from "./dashboardConfig";
 
-const summaryCards = [
-  {
-    key: "capital",
-    label: "Tiền vốn (đã mua)",
-    value: "0 ₫",
-    icon: Wallet,
-    tone: "blue",
-  },
-  {
-    key: "sales",
-    label: "Tiền bán (giá thu)",
-    value: "0 ₫",
-    icon: Banknote,
-    tone: "amber",
-  },
-  {
-    key: "profit",
-    label: "Lợi nhuận",
-    value: "0 ₫",
-    detail: "Ước tính",
-    icon: TrendingUp,
-    tone: "green",
-  },
-  {
-    key: "currentProfit",
-    label: "Lợi nhuận",
-    value: "0 ₫",
-    detail: "Hiện tại",
-    icon: TrendingUp,
-    tone: "cyan",
-  },
-  {
-    key: "otherCosts",
-    label: "Chi phí khác",
-    value: "0 ₫",
-    icon: Receipt,
-    tone: "purple",
-  },
-  {
-    key: "collected",
-    label: "Đã thu xong",
-    value: "0 ₫",
-    icon: BadgeCheck,
-    tone: "cyan",
-  },
-  {
-    key: "uncollected",
-    label: "Chưa thu",
-    value: "0 ₫",
-    icon: Clock3,
-    tone: "red",
-  },
-];
-
-const orderStatuses = [
-  "Tất cả",
-  "Đang chuẩn bị",
-  "Đang vận chuyển",
-  "Đang giao",
-  "Giao thành công",
-  "Đã nhận kho",
-  "Đã bán ra",
-  "Chưa thu tiền",
-  "Đã hủy",
-  "Lỗi / Hết hạn",
-];
-
-const shippingStatusOptions = orderStatuses
-  .filter((status) => status !== "Tất cả" && status !== "Chưa thu tiền")
-  .map((status) => ({ label: status, value: status }));
-
-const paymentStatusOptions = [
-  { label: "Chưa thu tiền", value: "Chưa thu tiền" },
-  { label: "Đã thu tiền", value: "Đã thu tiền" },
-];
-
-const costOperatorOptions = [
-  { label: "+", value: "+" },
-  { label: "−", value: "-" },
-];
-
-function formatCurrencyInput(value) {
-  return String(value ?? "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-}
-
-function parseCurrencyInput(value) {
-  return value?.replace(/\./g, "") ?? "";
-}
-
-function getAdditionalCosts(order) {
-  return Array.isArray(order.otherFees) ? order.otherFees : [];
-}
-
-function calculateAdditionalCostAdjustment(order) {
-  return getAdditionalCosts(order).reduce((total, cost) => {
-    const amount = Number(cost?.amount) || 0;
-    return total + (cost?.operator === "-" ? -amount : amount);
-  }, 0);
-}
-
-function countOrdersByStatus(orders, status) {
-  if (status === "Tất cả") {
-    return orders.length;
+function isWithinDateRange(value, range) {
+  if (!range?.[0] || !range?.[1] || !value) {
+    return true;
   }
 
-  return orders.filter(
-    (order) =>
-      order.shippingStatus === status || order.paymentStatus === status,
-  ).length;
-}
-
-function OrderActions({ order, onEdit, onShare, onDelete }) {
+  const dateValue =
+    typeof value?.toDate === "function" ? value.toDate() : value;
+  const date = dayjs(dateValue);
   return (
-    <div style={{ display: "flex", gap: "8px", flexDirection: "column" }}>
-      <Button
-        type="text"
-        icon={<Pencil size={18} aria-hidden="true" />}
-        aria-label={`Thao tác đơn ${order.trackingNumber}`}
-        onClick={() => onEdit(order)}
-      />
-      <Dropdown
-        trigger={["click"]}
-        placement="bottomRight"
-        menu={{
-          items: [
-            {
-              key: "edit",
-              label: "Chỉnh sửa",
-              icon: <Pencil size={15} aria-hidden="true" />,
-              onClick: () => onEdit(order),
-            },
-            {
-              key: "share",
-              label: "Chia sẻ",
-              icon: <Share2 size={15} aria-hidden="true" />,
-              onClick: () => onShare(order),
-            },
-            { key: "actions-divider", type: "divider" },
-            {
-              key: "delete",
-              label: "Xóa",
-              danger: true,
-              icon: <Trash2 size={15} aria-hidden="true" />,
-              onClick: () => onDelete(order),
-            },
-          ],
-        }}
-      >
-        <Button
-          type="text"
-          icon={<MoreHorizontal size={18} aria-hidden="true" />}
-          aria-label={`Thao tác đơn ${order.trackingNumber}`}
-        />
-      </Dropdown>
-    </div>
+    date.isValid() &&
+    !date.isBefore(range[0].startOf("day")) &&
+    !date.isAfter(range[1].endOf("day"))
   );
 }
-
-function OrderTrackingNumber({ order, onOpen, onCopy }) {
-  return (
-    <div className="package-order-tracking">
-      {order.orderNumber && (
-        <Typography.Text type="secondary">{order.orderNumber}</Typography.Text>
-      )}
-      <div className="package-order-tracking-actions">
-        <Button
-          className="package-order-tracking-link"
-          type="link"
-          size="small"
-          onClick={() => onOpen(order.trackingNumber)}
-        >
-          {order.trackingNumber}
-        </Button>
-        <Button
-          type="text"
-          size="small"
-          icon={<Copy size={15} aria-hidden="true" />}
-          aria-label={`Sao chép mã vận đơn ${order.trackingNumber}`}
-          onClick={() => onCopy(order.trackingNumber)}
-        />
-      </div>
-    </div>
-  );
-}
-
-const orderColumns = [
-  {
-    title: "Mã đơn & Mã vận đơn",
-    dataIndex: "trackingNumber",
-    key: "trackingNumber",
-    render: (_, order) => (
-      <div className="package-order-tracking">
-        {order.orderNumber && (
-          <Typography.Text type="secondary">
-            {order.orderNumber}
-          </Typography.Text>
-        )}
-        <Typography.Text>{order.trackingNumber}</Typography.Text>
-      </div>
-    ),
-  },
-  {
-    title: "Sản phẩm",
-    dataIndex: "product",
-    key: "product",
-  },
-  {
-    title: "Trạng thái vận chuyển",
-    dataIndex: "shippingStatus",
-    key: "shippingStatus",
-    render: (status) => status && <Tag>{status}</Tag>,
-  },
-  {
-    title: "Giá vốn & giá thu",
-    key: "prices",
-    render: (_, order) => {
-      const additionalCosts = getAdditionalCosts(order);
-      const hasAdditionalCosts = additionalCosts.some(
-        (cost) => cost?.amount != null,
-      );
-      if (
-        order.cost == null &&
-        order.salePrice == null &&
-        !hasAdditionalCosts
-      ) {
-        return null;
-      }
-
-      return (
-        <div className="package-order-prices">
-          <div className="package-order-prices-item">
-            <Typography.Text>Vốn:</Typography.Text>
-            <Typography.Text>{toVND(order.cost) ?? "—"}</Typography.Text>
-          </div>
-          <div className="package-order-prices-item">
-            <Typography.Text>Giá bán:</Typography.Text>
-            <Typography.Text>{toVND(order.salePrice) ?? "—"}</Typography.Text>
-          </div>
-          {hasAdditionalCosts && (
-            <div className="package-order-prices-item">
-              <Typography.Text>Chi phí khác:</Typography.Text>
-              <Typography.Text>
-                {toVND(calculateAdditionalCostAdjustment(order))}
-              </Typography.Text>
-            </div>
-          )}
-        </div>
-      );
-    },
-  },
-  {
-    title: "Trạng thái thu tiền",
-    dataIndex: "paymentStatus",
-    key: "paymentStatus",
-    render: (status) =>
-      status && (
-        <Tag color={status === "Đã thu tiền" ? "green" : "red"}>{status}</Tag>
-      ),
-  },
-  {
-    title: "Người nhận & SĐT",
-    key: "recipient",
-    render: (_, order) =>
-      order.recipient || order.phone ? (
-        <div className="package-order-recipient">
-          <Typography.Text>{order.recipient}</Typography.Text>
-          <Typography.Text type="secondary">{order.phone}</Typography.Text>
-        </div>
-      ) : null,
-  },
-];
 
 export default function DashBoard() {
   const user = useUser();
@@ -328,10 +43,12 @@ export default function DashBoard() {
     items: orders,
     loading: ordersLoading,
     error: ordersError,
-  } = useUserCollection(user?.uid, "orders", "createdAt");
-  const [activeStatus, setActiveStatus] = useState("Tất cả");
+  } = useUserCollection(user?.uid, "orders", "updatedAt");
+  const [selectedOrderStatuses, setSelectedOrderStatuses] = useState([]);
+  const [selectedPaymentStatuses, setSelectedPaymentStatuses] = useState([]);
+  const [orderDateRange, setOrderDateRange] = useState(null);
+  const [receivedDateRange, setReceivedDateRange] = useState(null);
   const [search, setSearch] = useState("");
-  const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [addOrderOpen, setAddOrderOpen] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
   const [editingOrder, setEditingOrder] = useState(null);
@@ -345,36 +62,74 @@ export default function DashBoard() {
   const trackingRequestIdRef = useRef(0);
   const [form] = Form.useForm();
 
+  const filteredOrders = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return orders.filter((order) => {
+      const matchesStatus =
+        (selectedOrderStatuses.length === 0 ||
+          selectedOrderStatuses.includes(order.orderStatus)) &&
+        (selectedPaymentStatuses.length === 0 ||
+          selectedPaymentStatuses.includes(order.paymentStatus));
+      const matchesSearch =
+        !query ||
+        [order.trackingNumber, order.product, order.recipient, order.phone]
+          .filter(Boolean)
+          .some((value) => String(value).toLocaleLowerCase().includes(query));
+      const matchesOrderDate = isWithinDateRange(
+        order.orderDate,
+        orderDateRange,
+      );
+      const matchesReceivedDate = isWithinDateRange(
+        order.receivedDate,
+        receivedDateRange,
+      );
+      return (
+        matchesStatus &&
+        matchesSearch &&
+        matchesOrderDate &&
+        matchesReceivedDate
+      );
+    });
+  }, [
+    orderDateRange,
+    orders,
+    receivedDateRange,
+    search,
+    selectedOrderStatuses,
+    selectedPaymentStatuses,
+  ]);
+
   const financialTotals = useMemo(
     () =>
-      orders.reduce(
+      filteredOrders.reduce(
         (totals, order) => {
           const cost = Number(order.cost) || 0;
           const sale = Number(order.salePrice) || 0;
           const isCollected = order.paymentStatus === "Đã thu tiền";
           const otherCosts = calculateAdditionalCostAdjustment(order);
+          const isAmountToPay = ["Đang chuẩn bị", "Đang vận chuyển"].includes(
+            order.orderStatus,
+          );
 
           return {
             capital: totals.capital + cost,
             sales: totals.sales + sale,
+            amountToPay: totals.amountToPay + (isAmountToPay ? cost : 0),
+            amountPaid: totals.amountPaid + (!isAmountToPay ? cost : 0),
             otherCosts: totals.otherCosts + otherCosts,
             collected: totals.collected + (isCollected ? sale : 0),
             uncollected: totals.uncollected + (isCollected ? 0 : sale),
-            estimatedProfit:
-              totals.estimatedProfit +
-              sale -
-              cost +
-              calculateAdditionalCostAdjustment(order),
+            estimatedProfit: totals.estimatedProfit + sale - cost + otherCosts,
             currentProfit:
               totals.currentProfit +
-              (isCollected
-                ? sale - cost + calculateAdditionalCostAdjustment(order)
-                : 0),
+              (isCollected ? sale - cost + otherCosts : 0),
           };
         },
         {
           capital: 0,
           sales: 0,
+          amountToPay: 0,
+          amountPaid: 0,
           otherCosts: 0,
           collected: 0,
           uncollected: 0,
@@ -382,33 +137,20 @@ export default function DashBoard() {
           currentProfit: 0,
         },
       ),
-    [orders],
+    [filteredOrders],
   );
   const summaryValues = {
     capital: toVND(financialTotals.capital),
     sales: toVND(financialTotals.sales),
+    amountToPay: toVND(financialTotals.amountToPay),
+    amountPaid: toVND(financialTotals.amountPaid),
     profit: toVND(financialTotals.estimatedProfit),
     currentProfit: toVND(financialTotals.currentProfit),
     otherCosts: toVND(financialTotals.otherCosts),
     collected: toVND(financialTotals.collected),
+    walletBalance: toVND(financialTotals.collected),
     uncollected: toVND(financialTotals.uncollected),
   };
-
-  const filteredOrders = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase();
-    return orders.filter((order) => {
-      const matchesStatus =
-        activeStatus === "Tất cả" ||
-        order.shippingStatus === activeStatus ||
-        order.paymentStatus === activeStatus;
-      const matchesSearch =
-        !query ||
-        [order.trackingNumber, order.product, order.recipient, order.phone]
-          .filter(Boolean)
-          .some((value) => String(value).toLocaleLowerCase().includes(query));
-      return matchesStatus && matchesSearch;
-    });
-  }, [activeStatus, orders, search]);
 
   function closeAddOrderModal() {
     if (savingOrder) {
@@ -432,15 +174,23 @@ export default function DashBoard() {
       orderNumber: order.orderNumber ?? "",
       trackingNumber: order.trackingNumber ?? "",
       product: order.product ?? "",
-      shippingStatus: order.shippingStatus ?? "Đang chuẩn bị",
+      orderStatus: order.orderStatus ?? "Đang chuẩn bị",
       cost: order.cost ?? null,
       otherFees: Array.isArray(order.otherFees)
-        ? order.otherFees.filter((fee) => fee?.amount != null)
+        ? order.otherFees
+            .filter((fee) => fee?.amount != null)
+            .map((fee) => ({
+              ...fee,
+              operator: fee.operator === "-" ? "-" : "+",
+            }))
         : [],
       salePrice: order.salePrice ?? null,
       paymentStatus: order.paymentStatus ?? "Chưa thu tiền",
       recipient: order.recipient ?? "",
       phone: order.phone ?? "",
+      receivedAddress: order.receivedAddress ?? "",
+      orderDate: order.orderDate ? dayjs(order.orderDate) : null,
+      receivedDate: order.receivedDate ? dayjs(order.receivedDate) : null,
     });
     setAddOrderOpen(true);
   }
@@ -452,7 +202,7 @@ export default function DashBoard() {
         orderNumber: values.orderNumber?.trim() || null,
         trackingNumber: values.trackingNumber?.trim() || null,
         product: values.product?.trim() || null,
-        shippingStatus: values.shippingStatus,
+        orderStatus: values.orderStatus,
         cost: values.cost ?? null,
         otherFees: (values.otherFees ?? [])
           .filter((fee) => fee?.amount != null)
@@ -464,6 +214,9 @@ export default function DashBoard() {
         paymentStatus: values.paymentStatus,
         recipient: values.recipient?.trim() || null,
         phone: values.phone?.trim() || null,
+        receivedAddress: values.receivedAddress ?? "",
+        orderDate: values.orderDate?.format("YYYY-MM-DD") ?? null,
+        receivedDate: values.receivedDate?.format("YYYY-MM-DD") ?? null,
         updatedAt: serverTimestamp(),
       };
 
@@ -515,7 +268,6 @@ export default function DashBoard() {
     shareUrl.searchParams.set("platform", "packagetracker");
     shareUrl.searchParams.set("tracking", order.trackingNumber);
     shareUrl.searchParams.delete("space");
-
     const shareData = {
       title: `Theo dõi đơn ${order.trackingNumber}`,
       text: order.product
@@ -582,375 +334,56 @@ export default function DashBoard() {
     }
   }
 
-  const tableColumns = [
-    {
-      ...orderColumns[0],
-      render: (_, order) => (
-        <OrderTrackingNumber
-          order={order}
-          onOpen={openTrackingDrawer}
-          onCopy={handleCopyTrackingNumber}
-        />
-      ),
-    },
-    ...orderColumns.slice(1),
-    {
-      title: "Thao tác",
-      key: "actions",
-      width: 88,
-      align: "center",
-      render: (_, order) => (
-        <OrderActions
-          order={order}
-          onEdit={openEditOrderModal}
-          onShare={handleShareOrder}
-          onDelete={setOrderToDelete}
-        />
-      ),
-    },
-  ];
-
   return (
     <div className="package-dashboard">
       <AccountBar />
-
-      <section className="package-summary" aria-label="Tổng quan đơn hàng">
-        {summaryCards.map(({ key, label, value, detail, icon: Icon, tone }) => (
-          <article className="package-summary-card" key={label}>
-            <div className="package-summary-copy">
-              <span className="package-summary-label">{label}</span>
-              <strong className="package-summary-value">
-                {summaryValues[key] ?? value}
-              </strong>
-              {detail && (
-                <span className="package-summary-detail">{detail}</span>
-              )}
-            </div>
-            <span
-              className={`package-summary-icon package-summary-icon--${tone}`}
-            >
-              <Icon size={18} aria-hidden="true" />
-            </span>
-          </article>
-        ))}
-      </section>
-
-      <section className="package-orders" aria-label="Danh sách đơn hàng">
-        <div className="package-orders-toolbar">
-          <Input.Search
-            className="package-orders-search"
-            allowClear
-            placeholder="Tìm mã vận đơn / sản phẩm / người nhận / SĐT"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            aria-label="Tìm kiếm đơn hàng"
-            size="large"
-          />
-          <Popover
-            trigger="click"
-            placement="bottomRight"
-            open={filterPanelOpen}
-            onOpenChange={setFilterPanelOpen}
-            content={
-              <div className="package-order-filter-panel">
-                <div className="package-order-filter-heading">
-                  <Typography.Text strong>Lọc theo trạng thái</Typography.Text>
-                  {activeStatus !== "Tất cả" && (
-                    <Button
-                      type="link"
-                      size="small"
-                      onClick={() => {
-                        setActiveStatus("Tất cả");
-                        setFilterPanelOpen(false);
-                      }}
-                    >
-                      Xóa lọc
-                    </Button>
-                  )}
-                </div>
-                <div className="package-order-filter-list">
-                  {orderStatuses.map((status) => (
-                    <Button
-                      key={status}
-                      className={`package-status-filter${activeStatus === status ? " is-active" : ""}`}
-                      onClick={() => {
-                        setActiveStatus(status);
-                        setFilterPanelOpen(false);
-                      }}
-                    >
-                      {status}
-                      <span>{countOrdersByStatus(orders, status)}</span>
-                    </Button>
-                  ))}
-                </div>
-              </div>
-            }
-          >
-            <Button
-              className={`package-order-filter-trigger${activeStatus !== "Tất cả" ? " is-active" : ""}`}
-              icon={<Filter size={16} aria-hidden="true" />}
-              size="large"
-              aria-label="Mở bộ lọc đơn hàng"
-            >
-              Lọc
-            </Button>
-          </Popover>
-          <Button
-            className="package-orders-add-button"
-            type="primary"
-            icon={<Plus size={16} aria-hidden="true" />}
-            size="large"
-            onClick={openAddOrderModal}
-          >
-            Thêm đơn hàng
-          </Button>
-        </div>
-
-        {ordersError && (
-          <Alert
-            className="package-orders-error"
-            type="error"
-            showIcon
-            message="Không thể tải danh sách đơn hàng"
-          />
-        )}
-
-        <div className="package-orders-table">
-          <Table
-            rowKey="id"
-            columns={tableColumns}
-            dataSource={filteredOrders}
-            loading={ordersLoading}
-            pagination={false}
-            scroll={{ x: 1222 }}
-            locale={{
-              emptyText: (
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description={
-                    search ? "Không tìm thấy đơn hàng" : "Chưa có đơn hàng"
-                  }
-                />
-              ),
-            }}
-          />
-        </div>
-        <div className="package-orders-footer">
-          Tổng cộng: {filteredOrders.length} đơn hàng
-        </div>
-      </section>
-
-      <Drawer
-        title={editingOrder ? "Chỉnh sửa đơn hàng" : "Thêm đơn hàng"}
+      <DashboardSummary values={summaryValues} userId={user?.uid} />
+      <OrderList
+        orders={orders}
+        filteredOrders={filteredOrders}
+        loading={ordersLoading}
+        error={ordersError}
+        search={search}
+        onSearchChange={setSearch}
+        selectedOrderStatuses={selectedOrderStatuses}
+        selectedPaymentStatuses={selectedPaymentStatuses}
+        orderDateRange={orderDateRange}
+        receivedDateRange={receivedDateRange}
+        onApplyFilters={(filters) => {
+          setSelectedOrderStatuses(filters.selectedOrderStatuses);
+          setSelectedPaymentStatuses(filters.selectedPaymentStatuses);
+          setOrderDateRange(filters.orderDateRange);
+          setReceivedDateRange(filters.receivedDateRange);
+        }}
+        onAdd={openAddOrderModal}
+        onOpenTracking={openTrackingDrawer}
+        onCopyTrackingNumber={handleCopyTrackingNumber}
+        onEdit={openEditOrderModal}
+        onShare={handleShareOrder}
+        onDelete={setOrderToDelete}
+      />
+      <OrderFormDrawer
+        form={form}
         open={addOrderOpen}
+        editingOrder={editingOrder}
+        saving={savingOrder}
         onClose={closeAddOrderModal}
-        width="min(640px, 100vw)"
-        closable={!savingOrder}
-        maskClosable={!savingOrder}
-        keyboard={!savingOrder}
-        destroyOnClose
-        footer={
-          <div className="package-order-drawer-footer">
-            <Button
-              size="large"
-              onClick={closeAddOrderModal}
-              disabled={savingOrder}
-            >
-              Hủy
-            </Button>
-            <Button
-              size="large"
-              type="primary"
-              onClick={() => form.submit()}
-              loading={savingOrder}
-            >
-              Lưu đơn hàng
-            </Button>
-          </div>
-        }
-      >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSaveOrder}
-          initialValues={{
-            shippingStatus: "Đang chuẩn bị",
-            paymentStatus: "Chưa thu tiền",
-            otherFees: [],
-          }}
-        >
-          <div className="package-order-form-grid">
-            <Form.Item label="Mã vận đơn" name="trackingNumber">
-              <Input
-                placeholder="Nhập mã vận đơn"
-                maxLength={100}
-                size="large"
-              />
-            </Form.Item>
-            <Form.Item label="Mã đơn hàng" name="orderNumber">
-              <Input
-                placeholder="Không bắt buộc"
-                maxLength={100}
-                size="large"
-              />
-            </Form.Item>
-            <Form.Item
-              className="package-order-form-wide"
-              label="Sản phẩm"
-              name="product"
-            >
-              <Input placeholder="Tên sản phẩm" maxLength={200} size="large" />
-            </Form.Item>
-            <Form.Item label="Trạng thái vận chuyển" name="shippingStatus">
-              <Select options={shippingStatusOptions} size="large" />
-            </Form.Item>
-            <Form.Item label="Trạng thái thu tiền" name="paymentStatus">
-              <Select options={paymentStatusOptions} size="large" />
-            </Form.Item>
-            <Form.Item label="Giá vốn" name="cost">
-              <InputNumber
-                className="package-order-amount-input"
-                min={0}
-                precision={0}
-                placeholder="0"
-                addonAfter="₫"
-                formatter={formatCurrencyInput}
-                parser={parseCurrencyInput}
-                size="large"
-              />
-            </Form.Item>
-
-            <Form.Item label="Giá thu" name="salePrice">
-              <InputNumber
-                className="package-order-amount-input"
-                min={0}
-                precision={0}
-                placeholder="0"
-                addonAfter="₫"
-                formatter={formatCurrencyInput}
-                parser={parseCurrencyInput}
-                size="large"
-              />
-            </Form.Item>
-            <div className="package-order-extra-cost-section package-order-form-wide">
-              <div className="package-order-extra-cost-heading">
-                <Typography.Text strong>Chi phí khác</Typography.Text>
-              </div>
-              <Form.List name="otherFees">
-                {(fields, { add, remove }) => (
-                  <div className="package-order-extra-cost-list">
-                    {fields.map((field, index) => (
-                      <div
-                        className="package-order-extra-cost-row"
-                        key={field.key}
-                      >
-                        <div className="package-order-extra-cost">
-                          <Form.Item name={[field.name, "operator"]} noStyle>
-                            <Select
-                              options={costOperatorOptions}
-                              size="large"
-                              aria-label={`Phép tính chi phí ${index + 1}`}
-                            />
-                          </Form.Item>
-                          <Form.Item name={[field.name, "amount"]} noStyle>
-                            <InputNumber
-                              className="package-order-amount-input"
-                              min={0}
-                              precision={0}
-                              placeholder="Số tiền"
-                              addonAfter="₫"
-                              formatter={formatCurrencyInput}
-                              parser={parseCurrencyInput}
-                              size="large"
-                              aria-label={`Số tiền chi phí ${index + 1}`}
-                            />
-                          </Form.Item>
-                        </div>
-                        <Button
-                          type="text"
-                          danger
-                          icon={<Trash2 size={16} aria-hidden="true" />}
-                          aria-label={`Xóa chi phí ${index + 1}`}
-                          onClick={() => remove(field.name)}
-                        />
-                      </div>
-                    ))}
-                    <Button
-                      className="package-order-add-cost"
-                      icon={<Plus size={16} aria-hidden="true" />}
-                      onClick={() => add({ operator: "+", amount: null })}
-                    >
-                      Thêm chi phí khác
-                    </Button>
-                  </div>
-                )}
-              </Form.List>
-            </div>
-            <Form.Item label="Người nhận" name="recipient">
-              <Input
-                placeholder="Tên người nhận"
-                maxLength={120}
-                size="large"
-              />
-            </Form.Item>
-            <Form.Item label="Số điện thoại" name="phone">
-              <Input
-                placeholder="Số điện thoại người nhận"
-                maxLength={30}
-                size="large"
-                type="number"
-              />
-            </Form.Item>
-          </div>
-        </Form>
-      </Drawer>
-
-      <Drawer
-        title={trackingDrawerNumber || "Chi tiết vận đơn"}
+        onSave={handleSaveOrder}
+      />
+      <TrackingDrawer
+        trackingNumber={trackingDrawerNumber}
         open={trackingDrawerOpen}
+        loading={trackingLoading}
+        error={trackingError}
+        result={trackingResult}
         onClose={closeTrackingDrawer}
-        width="min(100%, 760px)"
-        destroyOnClose
-      >
-        {trackingLoading ? (
-          <div style={{ padding: 24, textAlign: "center" }}>
-            <Spin />
-          </div>
-        ) : trackingError ? (
-          <Alert type="error" showIcon message={trackingError} />
-        ) : trackingResult ? (
-          <TrackingTimeline
-            checkpoints={trackingResult.checkpoints ?? []}
-            loading={false}
-            error={null}
-            hasCard={false}
-          />
-        ) : null}
-      </Drawer>
-
-      <Modal
-        title="Xóa đơn hàng"
-        open={Boolean(orderToDelete)}
+      />
+      <DeleteOrderModal
+        order={orderToDelete}
+        deleting={deletingOrder}
         onCancel={() => !deletingOrder && setOrderToDelete(null)}
-        onOk={handleDeleteOrder}
-        okText="Xóa"
-        cancelText="Hủy"
-        okButtonProps={{ danger: true }}
-        confirmLoading={deletingOrder}
-        closable={!deletingOrder}
-        maskClosable={!deletingOrder}
-        keyboard={!deletingOrder}
-        centered
-        width={300}
-      >
-        <Typography.Paragraph>
-          Xóa đơn hàng{" "}
-          <Typography.Text strong>
-            {orderToDelete?.trackingNumber}
-          </Typography.Text>
-          . Thao tác này không thể hoàn tác.
-        </Typography.Paragraph>
-      </Modal>
+        onConfirm={handleDeleteOrder}
+      />
     </div>
   );
 }

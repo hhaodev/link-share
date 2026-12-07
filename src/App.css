@@ -1,6 +1,6 @@
 .app-layout {
   position: relative;
-  min-height: 100svh;
+  min-height: 100vh;
   color: var(--app-text-primary);
 }
 
@@ -158,34 +158,6 @@
   letter-spacing: 0.08em;
 }
 
-.tracker-form {
-  display: flex;
-  gap: 8px;
-}
-
-.tracker-form .ant-input-affix-wrapper {
-  min-width: 0;
-  height: 52px;
-  border-color: var(--app-border-default);
-  border-radius: var(--app-radius-medium) !important;
-  box-shadow: none;
-}
-
-.tracker-form .ant-input {
-  color: var(--app-text-primary);
-  font-size: 14px;
-}
-
-.tracker-form .ant-input::placeholder {
-  color: var(--app-text-muted);
-}
-
-.tracker-form .ant-btn {
-  height: 52px;
-  padding: 0 20px;
-  border-radius: var(--app-radius-medium) !important;
-}
-
 .tracker-account-card {
   display: flex;
   width: 100%;
@@ -226,19 +198,6 @@
 .tracker-account-name .ant-tag {
   margin-inline-end: 0;
   white-space: nowrap;
-}
-
-.tracker-account-mark {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  flex-shrink: 0;
-  place-items: center;
-  border: 1px solid var(--app-border-accent);
-  border-radius: var(--app-radius-control);
-  background: var(--app-accent-subtle);
-  color: var(--app-accent-foreground);
-  font-size: 20px;
 }
 
 .tracker-account-loading {
@@ -427,6 +386,38 @@
   gap: 16px;
 }
 
+.package-summary-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.package-summary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.package-summary-heading-label {
+  color: var(--app-text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.package-summary-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.package-summary-settings-popover {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
 .package-summary {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -444,6 +435,67 @@
   border: 1px solid var(--app-border-subtle);
   border-radius: var(--app-radius-medium);
   background: var(--app-surface-card);
+}
+
+.package-wallet-card {
+  min-height: 108px;
+  align-items: flex-start;
+}
+
+.package-wallet-manage-button {
+  align-self: flex-start;
+  height: auto;
+  padding-inline: 0;
+}
+
+.package-wallet-overview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.package-wallet-overview>div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid var(--app-border-subtle);
+  border-radius: var(--app-radius-medium);
+  background: var(--app-surface-card);
+}
+
+.package-wallet-overview span {
+  color: var(--app-text-secondary);
+  font-size: 12px;
+}
+
+.package-wallet-overview strong {
+  color: var(--app-text-primary);
+  font-size: 16px;
+}
+
+.package-wallet-balance strong {
+  color: var(--app-accent-foreground);
+}
+
+.package-debt-error {
+  margin-bottom: 12px;
+}
+
+.package-debt-person {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.package-debt-table .ant-table,
+.package-debt-table .ant-table-container,
+.package-debt-table .ant-table-thead>tr>th,
+.package-debt-table .ant-table-tbody>tr>td {
+  background: transparent;
+  color: var(--app-text-primary);
 }
 
 .package-summary-copy {
@@ -521,45 +573,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 10px;
   padding: 12px;
   border-bottom: 1px solid var(--app-border-subtle);
-}
-
-.package-orders-search {
-  min-width: 0;
-}
-
-.package-status-filters {
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.package-status-filter.ant-btn {
-  display: inline-flex;
-  height: 32px;
-  align-items: center;
-  gap: 7px;
-  padding-inline: 10px;
-  border-color: var(--app-border-subtle);
-  border-radius: 16px;
-  background: var(--app-surface-soft);
-  color: var(--app-text-secondary);
-  font-size: 12px;
-}
-
-.package-status-filter.ant-btn:hover,
-.package-status-filter.ant-btn.is-active {
-  border-color: var(--app-border-accent-strong);
-  background: var(--app-surface-selected);
-  color: var(--app-text-primary);
-}
-
-.package-status-filter span {
-  color: var(--app-text-muted);
 }
 
 .package-order-filter-trigger {
@@ -571,11 +586,26 @@
   color: var(--app-accent-foreground);
 }
 
-.package-order-filter-panel {
+.package-order-filter-drawer {
   display: flex;
-  width: 260px;
   flex-direction: column;
   gap: 10px;
+}
+
+.package-order-filter-label {
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.package-order-filter-date-range {
+  width: 100%;
+}
+
+.package-order-filter-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .package-order-filter-heading {
@@ -583,24 +613,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-}
-
-.package-order-filter-list {
-  display: flex;
-  max-height: min(60vh, 360px);
-  flex-direction: column;
-  gap: 4px;
-  overflow-y: auto;
-}
-
-.package-order-filter-list .package-status-filter.ant-btn {
-  width: 100%;
-  justify-content: space-between;
-  text-align: left;
-}
-
-.package-orders-add-button {
-  white-space: nowrap;
 }
 
 .package-order-form-grid {
@@ -621,8 +633,23 @@
 
 .package-order-extra-cost {
   display: grid;
-  grid-template-columns: 60px minmax(0, 1fr);
+  grid-template-columns: 44px minmax(0, 1fr);
   gap: 8px;
+}
+
+.package-order-cost-operator {
+  display: inline-flex;
+  width: 44px;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 0;
+  text-align: center;
+}
+
+.package-order-cost-operator-symbol {
+  display: inline-block;
+  padding-bottom: 5px;
+  font-size: 20px;
 }
 
 .package-order-extra-cost-section {
@@ -656,15 +683,20 @@
   align-self: flex-start;
 }
 
-.package-order-extra-cost .ant-select {
-  width: 100%;
-}
-
 .package-order-amount-input {
   width: 100%;
 }
 
+.package-order-date-input {
+  width: 100%;
+}
+
 .package-order-form-grid .ant-space-compact {
+  display: flex;
+  width: 100%;
+}
+
+.package-debt-form .ant-space-compact {
   display: flex;
   width: 100%;
 }
@@ -707,7 +739,8 @@
 
 .package-order-tracking,
 .package-order-prices,
-.package-order-recipient {
+.package-order-recipient,
+.package-order-date {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -725,13 +758,10 @@
   text-align: left;
 }
 
-.package-tracking-drawer-status {
-  margin-bottom: 16px;
-}
-
 .package-order-prices-item {
   display: flex;
   justify-content: space-between;
+  gap: 16px;
 }
 
 .package-orders-table .ant-empty-description {
@@ -749,6 +779,18 @@
   font-size: 11px;
 }
 
+.package-column-config {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.package-column-config-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 @media (max-width: 760px) {
   .app-navigation .ant-segmented-item-label {
     gap: 4px;
@@ -763,13 +805,7 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  .package-orders-search {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
-
-  .package-order-filter-trigger,
-  .package-orders-add-button {
+  .package-order-filter-trigger {
     width: 100%;
   }
 }

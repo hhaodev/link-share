@@ -66,6 +66,22 @@ export default function PackageTracker() {
       if (user?.uid) {
         await saveSearchHistory(user.uid, data);
       }
+      if (!!watchedMap[trackingNumber]) {
+        const ref = doc(db, "users", user.uid, "watchlist", trackingNumber);
+        const latest = data?.checkpoints[0] ?? null;
+        await setDoc(
+          ref,
+          {
+            trackingNumber,
+            lastCheckpointTime: latest?.time ?? "",
+            lastStatus: latest?.description ?? "",
+            lastStatusCode:
+              String(latest?.milestoneCode ?? latest?.statusCode) ?? "",
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true },
+        );
+      }
     } catch (err) {
       console.error("Failed to search tracking or save history:", err);
       setSearchError(

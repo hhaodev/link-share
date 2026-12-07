@@ -271,7 +271,7 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
         open={settingsOpen}
         footer={null}
         onCancel={() => setSettingsOpen(false)}
-        destroyOnClose
+        destroyOnHidden
         centered
         width={300}
       >
