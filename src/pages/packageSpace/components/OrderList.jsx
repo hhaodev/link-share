@@ -347,7 +347,7 @@ export default function OrderList({
       <div className="package-orders-toolbar">
         <Input
           allowClear
-          placeholder="Tìm mã vận đơn / sản phẩm / người nhận / SĐT"
+          placeholder="Tìm mã vận đơn / sản phẩm / nhà phân phối / người nhận / SĐT"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           aria-label="Tìm kiếm đơn hàng"
