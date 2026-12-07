@@ -46,9 +46,9 @@
 }
 
 .app-content {
-  width: min(100%, 1280px);
+  width: 100%;
   margin: 0 auto;
-  padding: 28px 28px 36px;
+  padding: 28px 56px 36px;
 }
 
 .app-header.ant-layout-header {
@@ -62,8 +62,7 @@
 }
 
 .app-header-inner {
-  max-width: 1280px;
-  padding: 0 28px;
+  padding: 0 56px;
   height: 100%;
   margin: 0 auto;
 }
@@ -420,7 +419,7 @@
 
 .package-summary {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
 }
 
