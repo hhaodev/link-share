@@ -74,7 +74,13 @@ export default function DashBoard() {
           selectedPaymentStatuses.includes(order.paymentStatus));
       const matchesSearch =
         !query ||
-        [order.trackingNumber, order.product, order.recipient, order.phone]
+        [
+          order.trackingNumber,
+          order.product,
+          order.recipient,
+          order.phone,
+          order.distributor,
+        ]
           .filter(Boolean)
           .some((value) => String(value).toLocaleLowerCase().includes(query));
       const matchesOrderDate = isWithinDateRange(
