@@ -7,17 +7,35 @@ export default function TrackingDrawer({
   loading,
   error,
   result,
+  externalTracking,
   onClose,
 }) {
   return (
     <Drawer
-      title={trackingNumber || "Chi tiết vận đơn"}
+      title={
+        externalTracking
+          ? `${externalTracking.provider} - ${trackingNumber}`
+          : trackingNumber || "Chi tiết vận đơn"
+      }
       open={open}
       onClose={onClose}
       destroyOnHidden
       size="min(100%, 760px)"
     >
-      {loading ? (
+      {externalTracking ? (
+        <iframe
+          src={externalTracking.url}
+          title={`Tra cứu ${externalTracking.provider} ${trackingNumber}`}
+          referrerPolicy="no-referrer"
+          style={{
+            display: "block",
+            width: "100%",
+            height: "100%",
+            border: 0,
+            borderRadius: 8,
+          }}
+        />
+      ) : loading ? (
         <div style={{ padding: 24, textAlign: "center" }}>
           <Spin />
         </div>

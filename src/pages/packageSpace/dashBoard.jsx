@@ -45,7 +45,7 @@ export default function DashBoard() {
     items: orders,
     loading: ordersLoading,
     error: ordersError,
-  } = useUserCollection(user?.uid, "orders", "updatedAt");
+  } = useUserCollection(user?.uid, "orders", "createdAt");
   const [selectedOrderStatuses, setSelectedOrderStatuses] = useState([]);
   const [selectedPaymentStatuses, setSelectedPaymentStatuses] = useState([]);
   const [orderDateRange, setOrderDateRange] = useState(null);
@@ -58,6 +58,7 @@ export default function DashBoard() {
   const [deletingOrder, setDeletingOrder] = useState(false);
   const [trackingDrawerOpen, setTrackingDrawerOpen] = useState(false);
   const [trackingDrawerNumber, setTrackingDrawerNumber] = useState("");
+  const [externalTracking, setExternalTracking] = useState(null);
   const [trackingResult, setTrackingResult] = useState(null);
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [trackingError, setTrackingError] = useState("");
@@ -114,6 +115,8 @@ export default function DashBoard() {
           const cost = Number(order.cost) || 0;
           const sale = Number(order.salePrice) || 0;
           const isCollected = order.paymentStatus === "Đã thu tiền";
+          const isSoldUncollected =
+            order.orderStatus === "Đã bán ra" && !isCollected;
           const otherCosts = calculateAdditionalCostAdjustment(order);
           const isAmountToPay = ["Đang chuẩn bị", "Đang vận chuyển"].includes(
             order.orderStatus,
@@ -127,6 +130,8 @@ export default function DashBoard() {
             otherCosts: totals.otherCosts + otherCosts,
             collected: totals.collected + (isCollected ? sale : 0),
             uncollected: totals.uncollected + (isCollected ? 0 : sale),
+            soldUncollected:
+              totals.soldUncollected + (isSoldUncollected ? sale : 0),
             estimatedProfit: totals.estimatedProfit + sale - cost + otherCosts,
             currentProfit:
               totals.currentProfit +
@@ -141,6 +146,7 @@ export default function DashBoard() {
           otherCosts: 0,
           collected: 0,
           uncollected: 0,
+          soldUncollected: 0,
           estimatedProfit: 0,
           currentProfit: 0,
         },
@@ -158,6 +164,7 @@ export default function DashBoard() {
     collected: toVND(financialTotals.collected),
     walletBalance: toVND(financialTotals.collected),
     uncollected: toVND(financialTotals.uncollected),
+    soldUncollected: toVND(financialTotals.soldUncollected),
   };
 
   function closeAddOrderModal() {
@@ -303,12 +310,17 @@ export default function DashBoard() {
     }
   }
 
-  async function openTrackingDrawer(trackingNumber) {
+  async function openTrackingDrawer(trackingNumber, external = null) {
     const requestId = ++trackingRequestIdRef.current;
     setTrackingDrawerNumber(trackingNumber);
+    setExternalTracking(external);
     setTrackingDrawerOpen(true);
     setTrackingResult(null);
     setTrackingError("");
+    if (external) {
+      setTrackingLoading(false);
+      return;
+    }
     setTrackingLoading(true);
 
     try {
@@ -319,7 +331,7 @@ export default function DashBoard() {
     } catch (error) {
       console.error("Failed to fetch tracking detail:", error);
       if (requestId === trackingRequestIdRef.current) {
-        setTrackingError(error.message || "Không thể tải thông tin vận đơn.");
+        setTrackingError("Không thể tải thông tin vận đơn.");
       }
     } finally {
       if (requestId === trackingRequestIdRef.current) {
@@ -331,6 +343,7 @@ export default function DashBoard() {
   function closeTrackingDrawer() {
     trackingRequestIdRef.current += 1;
     setTrackingDrawerOpen(false);
+    setExternalTracking(null);
     setTrackingLoading(false);
   }
 
@@ -349,6 +362,7 @@ export default function DashBoard() {
       <AccountBar />
       <DashboardSummary values={summaryValues} userId={user?.uid} />
       <OrderList
+        userId={user?.uid}
         orders={orders}
         filteredOrders={filteredOrders}
         loading={ordersLoading}
@@ -386,6 +400,7 @@ export default function DashBoard() {
         loading={trackingLoading}
         error={trackingError}
         result={trackingResult}
+        externalTracking={externalTracking}
         onClose={closeTrackingDrawer}
       />
       <DeleteOrderModal

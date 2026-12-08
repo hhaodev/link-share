@@ -184,16 +184,13 @@ export default function LinkItem({ link, boxId, canManageLink }) {
         onCancel={() => setShareOpen(false)}
         footer={null}
         centered
-        width="min(300px, calc(100vw - 32px))"
-        styles={{
-          body: { width: "100%", maxWidth: "100%", overflow: "hidden" },
-        }}
+        width="min(512px, 100%)"
       >
         <div className="link-share-qr-modal">
           <div className="link-share-qr">
             <QRCode
               value={link.url}
-              size={256}
+              size={512}
               bordered={false}
               style={{ width: "100%", height: "100%", aspectRatio: "1 / 1" }}
             />
