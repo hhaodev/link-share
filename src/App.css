@@ -338,7 +338,7 @@
   max-width: 100%;
   overflow: hidden;
   color: var(--app-accent-foreground);
-  text-align: center;
+  text-align: start;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

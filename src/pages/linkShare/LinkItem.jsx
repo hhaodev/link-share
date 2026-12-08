@@ -71,7 +71,7 @@ export default function LinkItem({ link, boxId, canManageLink }) {
     <div
       style={{
         display: "flex",
-        alignItems: "center",
+        alignItems: "start",
         gap: 8,
         padding: "7px 0px",
         opacity: deleting ? 0.4 : 1,
