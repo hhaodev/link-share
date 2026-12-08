@@ -565,6 +565,9 @@ async function sendNotificationEvent(
         icon: "/app-icon.svg",
         tag: `spx-${eventData.trackingNumber}`,
       },
+      fcm_options: {
+        link: `/?platform=packagetracker&tracking=${encodeURIComponent(String(eventData.trackingNumber))}`,
+      },
     },
   };
 

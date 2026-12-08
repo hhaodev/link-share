@@ -20,6 +20,7 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import { useEffect, useRef, useState } from "react";
+import { useUserContext } from "../../contexts/UserContext";
 import { db } from "../../firebase";
 import useAntMessage from "../../hooks/useAntMessage";
 import { isValidUrl } from "../../utils/helpers";
@@ -27,6 +28,9 @@ import LinkItem from "./LinkItem";
 
 export default function Box({ box, onDelete, isDeleting }) {
   const message = useAntMessage();
+  const { user, authLoading } = useUserContext();
+  const canManageBox =
+    !box.createdByUid || user?.uid === box.createdByUid;
   const [links, setLinks] = useState([]);
   const [loadingLinks, setLoadingLinks] = useState(true);
   const [inputUrl, setInputUrl] = useState("");
@@ -55,6 +59,7 @@ export default function Box({ box, onDelete, isDeleting }) {
   }, [isEditingName]);
 
   async function handleAddLink() {
+    if (!canManageBox) return;
     const url = inputUrl.trim();
     if (!url) return;
     if (!isValidUrl(url)) {
@@ -68,6 +73,12 @@ export default function Box({ box, onDelete, isDeleting }) {
         url,
         description: inputDesc.trim(),
         createdAt: serverTimestamp(),
+        ...(user?.uid
+          ? {
+              createdByUid: user.uid,
+              createdByName: user.displayName || user.email || "Người dùng",
+            }
+          : {}),
       });
       setInputUrl("");
       setInputDesc("");
@@ -80,6 +91,7 @@ export default function Box({ box, onDelete, isDeleting }) {
   }
 
   async function handleRename() {
+    if (!canManageBox) return;
     const trimmed = nameValue.trim();
     if (!trimmed) {
       setNameValue(box.name);
@@ -144,12 +156,15 @@ export default function Box({ box, onDelete, isDeleting }) {
       <Typography.Text strong style={{ fontSize: 14 }}>
         {box.name}
       </Typography.Text>
-      <Button
-        type="text"
-        icon={<Pencil size={16} aria-hidden="true" />}
-        disabled={isDeleting}
-        onClick={() => setIsEditingName(true)}
-      />
+      {canManageBox && (
+        <Button
+          type="text"
+          icon={<Pencil size={16} aria-hidden="true" />}
+          disabled={isDeleting}
+          onClick={() => setIsEditingName(true)}
+          aria-label="Đổi tên box"
+        />
+      )}
       <Badge
         count={links.length}
         color="var(--app-accent)"
@@ -168,56 +183,59 @@ export default function Box({ box, onDelete, isDeleting }) {
       }}
       title={titleNode}
       extra={
-        <Button
-          type="text"
-          danger
-          icon={<Trash2 size={16} aria-hidden="true" />}
-          loading={isDeleting}
-          onClick={() => onDelete(box.id)}
-        />
+        canManageBox ? (
+          <Button
+            type="text"
+            danger
+            icon={<Trash2 size={16} aria-hidden="true" />}
+            loading={isDeleting}
+            onClick={() => onDelete(box.id)}
+          />
+        ) : null
       }
     >
-      {/* Add link form */}
-      <Space vertical style={{ width: "100%", marginBottom: 8 }} size={6}>
-        <Input
-          placeholder="Dán link vào đây…"
-          value={inputUrl}
-          onChange={(e) => {
-            setInputUrl(e.target.value);
-            setUrlError("");
-          }}
-          onPressEnter={handleAddLink}
-          disabled={isAddingLink || isDeleting}
-          status={urlError ? "error" : ""}
-          allowClear
-          size="large"
-        />
-        {urlError && (
-          <Typography.Text type="danger" style={{ fontSize: 12 }}>
-            {urlError}
-          </Typography.Text>
-        )}
-        <Space.Compact style={{ width: "100%" }}>
+      {canManageBox && (
+        <Space vertical style={{ width: "100%", marginBottom: 8 }} size={6}>
           <Input
-            placeholder="Mô tả (tuỳ chọn)…"
-            value={inputDesc}
-            onChange={(e) => setInputDesc(e.target.value)}
-            disabled={isAddingLink || isDeleting}
-            maxLength={120}
+            placeholder="Dán link vào đây…"
+            value={inputUrl}
+            onChange={(e) => {
+              setInputUrl(e.target.value);
+              setUrlError("");
+            }}
+            onPressEnter={handleAddLink}
+            disabled={isAddingLink || isDeleting || authLoading}
+            status={urlError ? "error" : ""}
+            allowClear
             size="large"
           />
-          <Button
-            type="primary"
-            icon={<Plus size={16} aria-hidden="true" />}
-            loading={isAddingLink}
-            disabled={!inputUrl.trim() || isDeleting}
-            onClick={handleAddLink}
-            size="large"
-          >
-            Thêm
-          </Button>
-        </Space.Compact>
-      </Space>
+          {urlError && (
+            <Typography.Text type="danger" style={{ fontSize: 12 }}>
+              {urlError}
+            </Typography.Text>
+          )}
+          <Space.Compact style={{ width: "100%" }}>
+            <Input
+              placeholder="Mô tả (tuỳ chọn)…"
+              value={inputDesc}
+              onChange={(e) => setInputDesc(e.target.value)}
+              disabled={isAddingLink || isDeleting || authLoading}
+              maxLength={120}
+              size="large"
+            />
+            <Button
+              type="primary"
+              icon={<Plus size={16} aria-hidden="true" />}
+              loading={isAddingLink}
+              disabled={!inputUrl.trim() || isDeleting || authLoading}
+              onClick={handleAddLink}
+              size="large"
+            >
+              Thêm
+            </Button>
+          </Space.Compact>
+        </Space>
+      )}
 
       {/* Links list */}
       {loadingLinks ? (
@@ -233,10 +251,26 @@ export default function Box({ box, onDelete, isDeleting }) {
       ) : (
         <div>
           {links.map((link) => (
-            <LinkItem key={link.id} link={link} boxId={box.id} />
+            <LinkItem
+              key={link.id}
+              link={link}
+              boxId={box.id}
+              canManageLink={canManageBox}
+            />
           ))}
         </div>
       )}
+      <Typography.Text
+        type="secondary"
+        style={{
+          display: "block",
+          fontSize: 11,
+          textAlign: "right",
+          marginTop: 8,
+        }}
+      >
+        by {box.createdByName || "Công khai"}
+      </Typography.Text>
     </Card>
   );
 }

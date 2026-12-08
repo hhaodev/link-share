@@ -1,5 +1,4 @@
 import { Empty, Spin } from "antd";
-import { Link2 } from "lucide-react";
 import {
   collection,
   doc,
@@ -9,14 +8,18 @@ import {
   query,
   writeBatch,
 } from "firebase/firestore";
+import { Link2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import AccountBar from "../../components/AccountBar";
+import { useUserContext } from "../../contexts/UserContext";
+import { db } from "../../firebase";
 import useAntMessage from "../../hooks/useAntMessage";
 import Box from "./Box";
 import CreateBoxForm from "./CreateBoxForm";
-import { db } from "../../firebase";
 
 const LinkShare = () => {
   const message = useAntMessage();
+  const { user } = useUserContext();
   const [boxes, setBoxes] = useState([]);
   const [loadingBoxes, setLoadingBoxes] = useState(true);
   const [deletingBoxIds, setDeletingBoxIds] = useState(new Set());
@@ -31,6 +34,13 @@ const LinkShare = () => {
   }, []);
 
   async function handleDeleteBox(boxId) {
+    const box = boxes.find((item) => item.id === boxId);
+    if (
+      !box ||
+      (box.createdByUid && (!user?.uid || box.createdByUid !== user.uid))
+    ) {
+      return;
+    }
     setDeletingBoxIds((prev) => new Set(prev).add(boxId));
     try {
       const linksSnap = await getDocs(collection(db, "boxes", boxId, "links"));
@@ -50,6 +60,10 @@ const LinkShare = () => {
   }
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <AccountBar
+        titleLoggedOut="Đăng nhập để tạo box cho riêng bạn"
+        descLoggedOut=""
+      />
       <CreateBoxForm />
       {loadingBoxes ? (
         <div style={{ padding: 24, textAlign: "center" }}>

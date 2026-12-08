@@ -150,7 +150,10 @@ export async function listenForForegroundNotifications() {
           body: payload.notification?.body || payload.data?.body || "",
           icon: payload.notification?.icon || "/app-icon.svg",
           tag: trackingNumber ? `spx-${trackingNumber}` : undefined,
-          data: payload.data || {},
+          data: {
+            ...(payload.data || {}),
+            trackingNumber,
+          },
         },
       )
       .catch((error) => {

@@ -26,6 +26,10 @@ import { useLocalState } from "../hooks/useLocalState";
 import LoginScreen from "./LoginScreen";
 
 const AccountBar = forwardRef(function AccountBar(props, ref) {
+  const {
+    titleLoggedOut = "Lưu đơn và nhận thông báo",
+    descLoggedOut = "Đăng nhập để sử nhận thông báo.",
+  } = props;
   const message = useAntMessage();
   const user = useUser();
   const { installPrompt, setInstallPrompt, isAppInstalled, markAppInstalled } =
@@ -222,11 +226,9 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
         ) : (
           <>
             <div className="tracker-account-copy">
-              <Typography.Text strong>
-                Lưu đơn và nhận thông báo
-              </Typography.Text>
+              <Typography.Text strong>{titleLoggedOut}</Typography.Text>
               <Typography.Text type="secondary">
-                Đăng nhập để sử nhận thông báo.
+                {descLoggedOut}
               </Typography.Text>
             </div>
             <Button
