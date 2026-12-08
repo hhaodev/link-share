@@ -1,3 +1,68 @@
+function handleNotificationClick(event) {
+  event.notification.close();
+  event.preventDefault();
+  event.stopImmediatePropagation();
+
+  const notificationData = event.notification.data || {};
+  const fcmMessage = notificationData.FCM_MSG || {};
+  const messageData = fcmMessage.data || notificationData;
+  const trackingNumber = String(
+    messageData.trackingNumber ||
+      messageData.tracking ||
+      notificationData.trackingNumber ||
+      notificationData.tracking ||
+      "",
+  ).trim();
+  const url = new URL(
+    fcmMessage.fcmOptions?.link ||
+      messageData.url ||
+      notificationData.url ||
+      "/",
+    self.location.origin,
+  );
+  if (url.origin !== self.location.origin) {
+    url.href = new URL("/", self.location.origin).href;
+  }
+  url.searchParams.set("platform", "packagetracker");
+  if (trackingNumber) url.searchParams.set("tracking", trackingNumber);
+
+  event.waitUntil(
+    (async () => {
+      const clients = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      const sameOriginClients = clients.filter((client) =>
+        client.url.startsWith(self.location.origin),
+      );
+      sameOriginClients.sort(
+        (a, b) => Number(b.visibilityState === "visible") - Number(a.visibilityState === "visible"),
+      );
+
+      for (const client of sameOriginClients) {
+        try {
+          const navigatedClient = await client.navigate(url.href);
+          await (navigatedClient || client).focus();
+          return;
+        } catch (error) {
+          console.error("Failed to navigate an open app window:", error);
+          client.postMessage({
+            type: "NOTIFICATION_TRACKING_CLICK",
+            trackingNumber,
+            url: url.href,
+          });
+          await client.focus();
+          return;
+        }
+      }
+
+      await self.clients.openWindow(url.href);
+    })(),
+  );
+}
+
+self.addEventListener("notificationclick", handleNotificationClick);
+
 importScripts(
   "https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js",
 );
@@ -33,58 +98,4 @@ messaging.onBackgroundMessage((payload) => {
     tag: trackingNumber ? `spx-${trackingNumber}` : undefined,
     data: { ...(payload.data || {}), url },
   });
-});
-
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-
-  const notificationData = event.notification.data || {};
-  const fcmMessage = notificationData.FCM_MSG || {};
-  const messageData = fcmMessage.data || notificationData;
-  const trackingNumber =
-    String(
-      messageData.trackingNumber ||
-        messageData.tracking ||
-        notificationData.trackingNumber ||
-        notificationData.tracking ||
-        "",
-    ).trim();
-  const url = new URL(
-    fcmMessage.fcmOptions?.link || messageData.url || notificationData.url || "/",
-    self.location.origin,
-  );
-  if (url.origin !== self.location.origin) {
-    url.href = new URL("/", self.location.origin).href;
-  }
-  url.searchParams.set("platform", "packagetracker");
-  if (trackingNumber) url.searchParams.set("tracking", String(trackingNumber));
-
-  event.waitUntil(
-    (async () => {
-      try {
-        const openedClient = await self.clients.openWindow(url.href);
-        if (openedClient) {
-          await openedClient.focus();
-          return;
-        }
-      } catch (error) {
-        console.error("Failed to open tracking page from notification:", error);
-      }
-
-      const clients = await self.clients.matchAll({
-        type: "window",
-        includeUncontrolled: true,
-      });
-      for (const client of clients) {
-        if (!client.url.startsWith(self.location.origin)) continue;
-        try {
-          await client.navigate(url.href);
-          await client.focus();
-          return;
-        } catch (error) {
-          console.error("Failed to navigate an open app window:", error);
-        }
-      }
-    })(),
-  );
 });

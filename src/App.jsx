@@ -154,6 +154,7 @@ export default function App() {
       if (!clickedTrackingNumber) return;
       setActiveTab("packagetracker", { replace: true });
       setTrackingNumber(clickedTrackingNumber, { replace: true });
+      window.dispatchEvent(new PopStateEvent("popstate"));
     }
 
     navigator.serviceWorker?.addEventListener(
