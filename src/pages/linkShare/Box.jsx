@@ -29,8 +29,7 @@ import LinkItem from "./LinkItem";
 export default function Box({ box, onDelete, isDeleting }) {
   const message = useAntMessage();
   const { user, authLoading } = useUserContext();
-  const canManageBox =
-    !box.createdByUid || user?.uid === box.createdByUid;
+  const canManageBox = !box.createdByUid || user?.uid === box.createdByUid;
   const [links, setLinks] = useState([]);
   const [loadingLinks, setLoadingLinks] = useState(true);
   const [inputUrl, setInputUrl] = useState("");
@@ -196,31 +195,18 @@ export default function Box({ box, onDelete, isDeleting }) {
     >
       {canManageBox && (
         <Space vertical style={{ width: "100%", marginBottom: 8 }} size={6}>
-          <Input
-            placeholder="Dán link vào đây…"
-            value={inputUrl}
-            onChange={(e) => {
-              setInputUrl(e.target.value);
-              setUrlError("");
-            }}
-            onPressEnter={handleAddLink}
-            disabled={isAddingLink || isDeleting || authLoading}
-            status={urlError ? "error" : ""}
-            allowClear
-            size="large"
-          />
-          {urlError && (
-            <Typography.Text type="danger" style={{ fontSize: 12 }}>
-              {urlError}
-            </Typography.Text>
-          )}
           <Space.Compact style={{ width: "100%" }}>
             <Input
-              placeholder="Mô tả (tuỳ chọn)…"
-              value={inputDesc}
-              onChange={(e) => setInputDesc(e.target.value)}
+              placeholder="Dán link vào đây…"
+              value={inputUrl}
+              onChange={(e) => {
+                setInputUrl(e.target.value);
+                setUrlError("");
+              }}
+              onPressEnter={handleAddLink}
               disabled={isAddingLink || isDeleting || authLoading}
-              maxLength={120}
+              status={urlError ? "error" : ""}
+              allowClear
               size="large"
             />
             <Button
@@ -234,6 +220,20 @@ export default function Box({ box, onDelete, isDeleting }) {
               Thêm
             </Button>
           </Space.Compact>
+          {urlError && (
+            <Typography.Text type="danger" style={{ fontSize: 12 }}>
+              {urlError}
+            </Typography.Text>
+          )}
+          <Input.TextArea
+            placeholder="Mô tả (tuỳ chọn)…"
+            value={inputDesc}
+            onChange={(e) => setInputDesc(e.target.value)}
+            disabled={isAddingLink || isDeleting || authLoading}
+            maxLength={200}
+            size="large"
+            rows={1}
+          />
         </Space>
       )}
 

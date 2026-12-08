@@ -99,13 +99,14 @@ export default function LinkItem({ link, boxId, canManageLink }) {
             aria-label="Địa chỉ link"
             disabled={saving}
           />
-          <Input
+          <Input.TextArea
             size="large"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             aria-label="Mô tả link"
             maxLength={120}
             disabled={saving}
+            rows={1}
           />
         </Space>
       ) : (
@@ -126,18 +127,6 @@ export default function LinkItem({ link, boxId, canManageLink }) {
       )}
 
       <Space size={2}>
-        <Typography.Text
-          type="secondary"
-          style={{ fontSize: 11, flexShrink: 0 }}
-        >
-          {timeAgo(link.createdAt?.toDate())}
-        </Typography.Text>
-        <Button
-          type="text"
-          icon={<Share2 size={16} aria-hidden="true" />}
-          onClick={() => setShareOpen(true)}
-          aria-label="Chia sẻ link bằng QR"
-        />
         {canManageLink &&
           (editing ? (
             <>
@@ -158,6 +147,18 @@ export default function LinkItem({ link, boxId, canManageLink }) {
             </>
           ) : (
             <>
+              <Typography.Text
+                type="secondary"
+                style={{ fontSize: 11, flexShrink: 0 }}
+              >
+                {timeAgo(link.createdAt?.toDate())}
+              </Typography.Text>
+              <Button
+                type="text"
+                icon={<Share2 size={16} aria-hidden="true" />}
+                onClick={() => setShareOpen(true)}
+                aria-label="Chia sẻ link bằng QR"
+              />
               <Button
                 type="text"
                 icon={<Pencil size={16} aria-hidden="true" />}
@@ -184,7 +185,9 @@ export default function LinkItem({ link, boxId, canManageLink }) {
         footer={null}
         centered
         width="min(300px, calc(100vw - 32px))"
-        styles={{ body: { width: "100%", maxWidth: "100%", overflow: "hidden" } }}
+        styles={{
+          body: { width: "100%", maxWidth: "100%", overflow: "hidden" },
+        }}
       >
         <div className="link-share-qr-modal">
           <div className="link-share-qr">

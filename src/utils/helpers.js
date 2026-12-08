@@ -73,6 +73,7 @@ const DOMAIN_MAP = {
   "shp.ee": "shopee.vn",
   "s.lazada.vn": "lazada.vn",
   "s.tiki.vn": "tiki.vn",
+  "vt.tiktok.com": "tiktok.com",
   "bit.ly": null,
   "t.co": null,
 };
