@@ -551,23 +551,12 @@ async function sendNotificationEvent(
     ]),
   );
   const message = {
-    notification: {
-      title: "Cập nhật đơn hàng",
-      body: `Đơn hàng ${eventData.nickname ? `${eventData.nickname} (${eventData.trackingNumber})` : eventData.trackingNumber}: ${eventData.status}`,
-    },
     data: {
       trackingNumber: String(eventData.trackingNumber),
       userId: user.split("/")[1],
       type: "SPX_STATUS_UPDATE",
-    },
-    webpush: {
-      notification: {
-        icon: "/app-icon.svg",
-        tag: `spx-${eventData.trackingNumber}`,
-      },
-      fcm_options: {
-        link: `/?platform=packagetracker&tracking=${encodeURIComponent(String(eventData.trackingNumber))}`,
-      },
+      title: "Cập nhật đơn hàng",
+      body: `Đơn hàng ${eventData.nickname ? `${eventData.nickname} (${eventData.trackingNumber})` : eventData.trackingNumber}: ${eventData.status}`,
     },
   };
 

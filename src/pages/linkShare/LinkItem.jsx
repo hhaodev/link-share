@@ -114,7 +114,7 @@ export default function LinkItem({ link, boxId, canManageLink }) {
             href={link.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="link-url"
+            className="link-share-qr-url"
             onClick={(e) => e.stopPropagation()}
           >
             {link.url}
@@ -183,28 +183,45 @@ export default function LinkItem({ link, boxId, canManageLink }) {
         onCancel={() => setShareOpen(false)}
         footer={null}
         centered
-        width={300}
+        width="min(300px, calc(100vw - 32px))"
+        styles={{ body: { width: "100%", maxWidth: "100%", overflow: "hidden" } }}
       >
-        <Space vertical style={{ width: "100%", alignItems: "center" }}>
-          <QRCode
-            value={link.url}
+        <div className="link-share-qr-modal">
+          <div className="link-share-qr">
+            <QRCode
+              value={link.url}
+              size={256}
+              bordered={false}
+              style={{ width: "100%", height: "100%", aspectRatio: "1 / 1" }}
+            />
+          </div>
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="link-share-qr-url"
+            title={link.url}
             style={{
+              display: "block",
               width: "100%",
+              maxWidth: "100%",
+              minWidth: 0,
+              boxSizing: "border-box",
+              overflow: "hidden",
+              textAlign: "center",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
             }}
-          />
-          <Typography.Paragraph
-            ellipsis={{ rows: 2 }}
-            style={{ textAlign: "center", marginBottom: 0 }}
           >
             {link.url}
-          </Typography.Paragraph>
+          </a>
           <Button
             icon={<Copy size={16} aria-hidden="true" />}
             onClick={handleCopy}
           >
             Sao chép link
           </Button>
-        </Space>
+        </div>
       </Modal>
     </div>
   );

@@ -140,25 +140,10 @@ export async function listenForForegroundNotifications() {
   const messaging = await getFirebaseMessaging();
   if (!messaging) return () => {};
 
-  const registration = await getMessagingServiceWorkerRegistration();
   return onMessage(messaging, (payload) => {
-    const trackingNumber = payload.data?.trackingNumber;
-    registration
-      .showNotification(
-        payload.notification?.title || payload.data?.title || "Thông báo mới",
-        {
-          body: payload.notification?.body || payload.data?.body || "",
-          icon: payload.notification?.icon || "/app-icon.svg",
-          tag: trackingNumber ? `spx-${trackingNumber}` : undefined,
-          data: {
-            ...(payload.data || {}),
-            trackingNumber,
-          },
-        },
-      )
-      .catch((error) => {
-        console.error("Failed to display foreground push notification:", error);
-      });
+    // Background notifications are handled exclusively by the service worker.
+    // Foreground delivery is intentionally silent to avoid duplicate notifications.
+    void payload;
   });
 }
 

@@ -20,13 +20,12 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  if (payload.notification) return;
-
   const title = payload.data?.title || "Thông báo mới";
+  const body = payload.data?.body || "";
   const trackingNumber = payload.data?.trackingNumber;
 
   self.registration.showNotification(title, {
-    body: payload.data?.body || "",
+    body,
     icon: "/app-icon.svg",
     tag: trackingNumber ? `spx-${trackingNumber}` : undefined,
     data: payload.data || {},
