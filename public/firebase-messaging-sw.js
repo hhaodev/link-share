@@ -38,38 +38,40 @@ self.addEventListener("notificationclick", (event) => {
 
   const notificationData = event.notification.data || {};
   const trackingNumber =
-    notificationData.trackingNumber ||
-    notificationData.tracking ||
-    "";
-  const url = notificationData.url
-    ? new URL(notificationData.url, self.location.origin)
-    : new URL("/", self.location.origin);
+    String(notificationData.trackingNumber || notificationData.tracking || "").trim();
+  const url = new URL(notificationData.url || "/", self.location.origin);
+  if (url.origin !== self.location.origin) {
+    url.href = new URL("/", self.location.origin).href;
+  }
   url.searchParams.set("platform", "packagetracker");
   if (trackingNumber) url.searchParams.set("tracking", String(trackingNumber));
 
   event.waitUntil(
     (async () => {
+      try {
+        const openedClient = await self.clients.openWindow(url.href);
+        if (openedClient) {
+          await openedClient.focus();
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to open tracking page from notification:", error);
+      }
+
       const clients = await self.clients.matchAll({
         type: "window",
         includeUncontrolled: true,
       });
-
       for (const client of clients) {
-        if (client.url.startsWith(self.location.origin)) {
-          client.postMessage({
-            type: "NOTIFICATION_TRACKING_CLICK",
-            trackingNumber: String(trackingNumber),
-            url: url.href,
-          });
-          if ("navigate" in client) {
-            await client.navigate(url.href);
-          }
+        if (!client.url.startsWith(self.location.origin)) continue;
+        try {
+          await client.navigate(url.href);
           await client.focus();
           return;
+        } catch (error) {
+          console.error("Failed to navigate an open app window:", error);
         }
       }
-
-      await self.clients.openWindow(url.href);
     })(),
   );
 });

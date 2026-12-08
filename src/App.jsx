@@ -148,8 +148,9 @@ export default function App() {
 
   useEffect(() => {
     function handleNotificationTrackingClick(event) {
-      if (event.data?.type !== "NOTIFICATION_TRACKING_CLICK") return;
-      const clickedTrackingNumber = String(event.data.trackingNumber || "").trim();
+      const data = event.data || event.message || {};
+      if (data.type !== "NOTIFICATION_TRACKING_CLICK") return;
+      const clickedTrackingNumber = String(data.trackingNumber || "").trim();
       if (!clickedTrackingNumber) return;
       setActiveTab("packagetracker", { replace: true });
       setTrackingNumber(clickedTrackingNumber, { replace: true });
@@ -159,11 +160,14 @@ export default function App() {
       "message",
       handleNotificationTrackingClick,
     );
-    return () =>
+    window.addEventListener("message", handleNotificationTrackingClick);
+    return () => {
       navigator.serviceWorker?.removeEventListener(
         "message",
         handleNotificationTrackingClick,
       );
+      window.removeEventListener("message", handleNotificationTrackingClick);
+    };
   }, [setActiveTab, setTrackingNumber]);
 
   useEffect(() => {
