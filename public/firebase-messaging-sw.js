@@ -41,11 +41,6 @@ function handleNotificationClick(event) {
 
       for (const client of sameOriginClients) {
         try {
-          const navigatedClient = await client.navigate(url.href);
-          await (navigatedClient || client).focus();
-          return;
-        } catch (error) {
-          console.error("Failed to navigate an open app window:", error);
           client.postMessage({
             type: "NOTIFICATION_TRACKING_CLICK",
             trackingNumber,
@@ -53,6 +48,8 @@ function handleNotificationClick(event) {
           });
           await client.focus();
           return;
+        } catch (error) {
+          console.error("Failed to route an open app window:", error);
         }
       }
 
