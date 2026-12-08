@@ -1,11 +1,20 @@
 function handleNotificationClick(event) {
+  const notificationData = event.notification.data || {};
+  const fcmMessage = notificationData.FCM_MSG;
+  const isIOS =
+    /iPhone|iPad|iPod/i.test(self.navigator.userAgent) ||
+    (self.navigator.platform === "MacIntel" &&
+      self.navigator.maxTouchPoints > 1);
+
+  if (fcmMessage && isIOS) {
+    return;
+  }
+
   event.notification.close();
   event.preventDefault();
   event.stopImmediatePropagation();
 
-  const notificationData = event.notification.data || {};
-  const fcmMessage = notificationData.FCM_MSG || {};
-  const messageData = fcmMessage.data || notificationData;
+  const messageData = fcmMessage?.data || notificationData;
   const trackingNumber = String(
     messageData.trackingNumber ||
       messageData.tracking ||
@@ -14,7 +23,7 @@ function handleNotificationClick(event) {
       "",
   ).trim();
   const url = new URL(
-    fcmMessage.fcmOptions?.link ||
+    fcmMessage?.fcmOptions?.link ||
       messageData.url ||
       notificationData.url ||
       "/",
