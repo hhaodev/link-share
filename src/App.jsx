@@ -147,6 +147,26 @@ export default function App() {
   }, [trackingNumber, setActiveTab, setActiveViewTab]);
 
   useEffect(() => {
+    function handleNotificationTrackingClick(event) {
+      if (event.data?.type !== "NOTIFICATION_TRACKING_CLICK") return;
+      const clickedTrackingNumber = String(event.data.trackingNumber || "").trim();
+      if (!clickedTrackingNumber) return;
+      setActiveTab("packagetracker", { replace: true });
+      setTrackingNumber(clickedTrackingNumber, { replace: true });
+    }
+
+    navigator.serviceWorker?.addEventListener(
+      "message",
+      handleNotificationTrackingClick,
+    );
+    return () =>
+      navigator.serviceWorker?.removeEventListener(
+        "message",
+        handleNotificationTrackingClick,
+      );
+  }, [setActiveTab, setTrackingNumber]);
+
+  useEffect(() => {
     function updateStandaloneState() {
       setIsAppInstalled(isStandaloneApp());
     }

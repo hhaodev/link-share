@@ -557,6 +557,7 @@ async function sendNotificationEvent(
       type: "SPX_STATUS_UPDATE",
       title: "Cập nhật đơn hàng",
       body: `Đơn hàng ${eventData.nickname ? `${eventData.nickname} (${eventData.trackingNumber})` : eventData.trackingNumber}: ${eventData.status}`,
+      url: `/?platform=packagetracker&tracking=${encodeURIComponent(String(eventData.trackingNumber))}`,
     },
   };
 

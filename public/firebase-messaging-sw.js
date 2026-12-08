@@ -23,24 +23,29 @@ messaging.onBackgroundMessage((payload) => {
   const title = payload.data?.title || "Thông báo mới";
   const body = payload.data?.body || "";
   const trackingNumber = payload.data?.trackingNumber;
+  const url = payload.data?.url;
 
   self.registration.showNotification(title, {
     body,
     icon: "/app-icon.svg",
     tag: trackingNumber ? `spx-${trackingNumber}` : undefined,
-    data: payload.data || {},
+    data: { ...(payload.data || {}), url },
   });
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
-  const trackingNumber = event.notification.data?.trackingNumber;
-  const url = new URL("/", self.location.origin);
+  const notificationData = event.notification.data || {};
+  const trackingNumber =
+    notificationData.trackingNumber ||
+    notificationData.tracking ||
+    "";
+  const url = notificationData.url
+    ? new URL(notificationData.url, self.location.origin)
+    : new URL("/", self.location.origin);
   url.searchParams.set("platform", "packagetracker");
-  if (trackingNumber) {
-    url.searchParams.set("tracking", String(trackingNumber));
-  }
+  if (trackingNumber) url.searchParams.set("tracking", String(trackingNumber));
 
   event.waitUntil(
     (async () => {
@@ -51,6 +56,11 @@ self.addEventListener("notificationclick", (event) => {
 
       for (const client of clients) {
         if (client.url.startsWith(self.location.origin)) {
+          client.postMessage({
+            type: "NOTIFICATION_TRACKING_CLICK",
+            trackingNumber: String(trackingNumber),
+            url: url.href,
+          });
           if ("navigate" in client) {
             await client.navigate(url.href);
           }
