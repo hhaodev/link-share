@@ -106,6 +106,7 @@ async function saveDeviceToken(userId, token, deviceId) {
       token,
       deviceId,
       platform: navigator.userAgent,
+      appOrigin: window.location.origin,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     },

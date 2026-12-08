@@ -20,6 +20,8 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
+  if (payload.notification) return;
+
   const title = payload.data?.title || "Thông báo mới";
   const body = payload.data?.body || "";
   const trackingNumber = payload.data?.trackingNumber;
@@ -37,9 +39,20 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
   const notificationData = event.notification.data || {};
+  const fcmMessage = notificationData.FCM_MSG || {};
+  const messageData = fcmMessage.data || notificationData;
   const trackingNumber =
-    String(notificationData.trackingNumber || notificationData.tracking || "").trim();
-  const url = new URL(notificationData.url || "/", self.location.origin);
+    String(
+      messageData.trackingNumber ||
+        messageData.tracking ||
+        notificationData.trackingNumber ||
+        notificationData.tracking ||
+        "",
+    ).trim();
+  const url = new URL(
+    fcmMessage.fcmOptions?.link || messageData.url || notificationData.url || "/",
+    self.location.origin,
+  );
   if (url.origin !== self.location.origin) {
     url.href = new URL("/", self.location.origin).href;
   }

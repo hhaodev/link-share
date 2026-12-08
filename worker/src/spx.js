@@ -551,6 +551,10 @@ async function sendNotificationEvent(
     ]),
   );
   const message = {
+    notification: {
+      title: "Cập nhật đơn hàng",
+      body: `Đơn hàng ${eventData.nickname ? `${eventData.nickname} (${eventData.trackingNumber})` : eventData.trackingNumber}: ${eventData.status}`,
+    },
     data: {
       trackingNumber: String(eventData.trackingNumber),
       userId: user.split("/")[1],
@@ -558,6 +562,12 @@ async function sendNotificationEvent(
       title: "Cập nhật đơn hàng",
       body: `Đơn hàng ${eventData.nickname ? `${eventData.nickname} (${eventData.trackingNumber})` : eventData.trackingNumber}: ${eventData.status}`,
       url: `/?platform=packagetracker&tracking=${encodeURIComponent(String(eventData.trackingNumber))}`,
+    },
+    webpush: {
+      notification: {
+        icon: "/app-icon.svg",
+        tag: `spx-${eventData.trackingNumber}`,
+      },
     },
   };
 
@@ -567,7 +577,25 @@ async function sendNotificationEvent(
   for (let offset = 0; offset < pendingTokens.length; offset += 50) {
     const batchTokens = pendingTokens.slice(offset, offset + 50);
     const results = await Promise.all(
-      batchTokens.map((token) => sendToToken(env, projectId, token, message)),
+      batchTokens.map((token) => {
+        const tokenDocument = tokenDocumentByValue.get(token);
+        const appOrigin = tokenDocument?.data.appOrigin;
+        const notificationLink = appOrigin
+          ? `${appOrigin}/?platform=packagetracker&tracking=${encodeURIComponent(String(eventData.trackingNumber))}`
+          : null;
+        const tokenMessage = {
+          ...message,
+          ...(notificationLink
+            ? {
+                webpush: {
+                  ...message.webpush,
+                  fcm_options: { link: notificationLink },
+                },
+              }
+            : {}),
+        };
+        return sendToToken(env, projectId, token, tokenMessage);
+      }),
     );
     const writes = [];
 
