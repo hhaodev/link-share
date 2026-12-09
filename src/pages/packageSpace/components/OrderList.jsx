@@ -17,14 +17,17 @@ import {
   Share2,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatDate, toVND } from "../../../utils/helpers";
+import useAntMessage from "../../../hooks/useAntMessage";
 import ColumnConfigFilter from "./ColumnConfigFilter";
 import OrderFilterPanel from "./OrderFilterPanel";
 import {
   calculateAdditionalCostAdjustment,
   getAdditionalCosts,
+  orderStatusColors,
 } from "../dashboardConfig";
+import OrderDetailDrawer from "./OrderDetailDrawer";
 
 function OrderActions({ order, onEdit, onShare, onDelete }) {
   return (
@@ -97,7 +100,7 @@ function OrderTrackingNumber({ order, onOpen, onCopy }) {
           className="package-order-tracking-link"
           type="link"
           size="small"
-          onClick={() => onOpen(order.trackingNumber)}
+          onClick={() => onOpen(order)}
         >
           {order.trackingNumber}
         </Button>
@@ -207,8 +210,14 @@ const orderColumns = [
     key: "orderStatus",
     render: (status) =>
       status && (
-        <Tag>
-          <Typography.Text>{status}</Typography.Text>
+        <Tag
+          style={{
+            color: "#fff",
+            backgroundColor: orderStatusColors[status] || "#595959",
+            borderColor: orderStatusColors[status] || "#595959",
+          }}
+        >
+          {status}
         </Tag>
       ),
   },
@@ -218,12 +227,14 @@ const orderColumns = [
     key: "paymentStatus",
     render: (status) =>
       status && (
-        <Tag>
-          <Typography.Text
-            style={{ color: status === "Đã thu tiền" ? "green" : "red" }}
-          >
-            {status}
-          </Typography.Text>
+        <Tag
+          style={{
+            color: "#fff",
+            backgroundColor: status === "Đã thu tiền" ? "#15803d" : "#b91c1c",
+            borderColor: status === "Đã thu tiền" ? "#15803d" : "#b91c1c",
+          }}
+        >
+          {status}
         </Tag>
       ),
   },
@@ -288,7 +299,34 @@ const defaultVisibleColumnKeys = [
   "actions",
 ];
 
+const columnPreferenceKey = (userId) =>
+  `package-order-visible-columns:${userId || "default"}`;
+
+function readVisibleColumnKeys(storageKey) {
+  try {
+    const storedKeys = JSON.parse(localStorage.getItem(storageKey));
+    if (!Array.isArray(storedKeys)) {
+      return defaultVisibleColumnKeys;
+    }
+
+    const knownKeys = new Set(defaultVisibleColumnKeys);
+    return [
+      ...new Set(
+        storedKeys.filter(
+          (key) => typeof key === "string" && knownKeys.has(key),
+        ),
+      ),
+      "product",
+      "actions",
+    ];
+  } catch (error) {
+    console.error("Failed to load order table column preferences:", error);
+    return defaultVisibleColumnKeys;
+  }
+}
+
 export default function OrderList({
+  userId,
   orders,
   filteredOrders,
   loading,
@@ -307,16 +345,75 @@ export default function OrderList({
   onShare,
   onDelete,
 }) {
+  const message = useAntMessage();
+  const storageKey = columnPreferenceKey(userId);
   const [visibleColumnKeys, setVisibleColumnKeys] = useState(
     defaultVisibleColumnKeys,
   );
+  const [loadedStorageKey, setLoadedStorageKey] = useState(null);
+  const [viewingOrder, setViewingOrder] = useState(false);
+  const [viewingOrderData, setViewingOrderData] = useState(null);
+
+  useEffect(() => {
+    setVisibleColumnKeys(readVisibleColumnKeys(storageKey));
+    setLoadedStorageKey(storageKey);
+  }, [storageKey]);
+
+  useEffect(() => {
+    if (loadedStorageKey !== storageKey) return;
+
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(visibleColumnKeys));
+    } catch (error) {
+      console.error("Failed to save order table column preferences:", error);
+      message.error("Không thể lưu cấu hình cột bảng");
+    }
+  }, [loadedStorageKey, message, storageKey, visibleColumnKeys]);
+
+  function openTrackingOrder(order) {
+    const trackingNumber = String(order.trackingNumber || "").trim();
+    if (/^8\d{11}$/.test(trackingNumber)) {
+      const url = new URL("https://jtexpress.vn/vi/tracking");
+      url.searchParams.set("billcode", trackingNumber);
+      url.searchParams.set("type", "track");
+      const phoneLastFour = String(order.phone || "")
+        .replace(/\D/g, "")
+        .slice(-4);
+      if (phoneLastFour) {
+        url.searchParams.set("cellphone", phoneLastFour);
+      }
+      window.open(url.toString(), "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    if (/^(?=.*[A-Z])(?=.*\d)[A-Z0-9]{8}$/i.test(trackingNumber)) {
+      const url = new URL("https://donhang.ghn.vn/");
+      url.searchParams.set("order_code", trackingNumber);
+      const phoneLastFour = String(order.phone || "")
+        .replace(/\D/g, "")
+        .slice(-4);
+      if (phoneLastFour) {
+        url.searchParams.set("phone_last4", phoneLastFour);
+        onCopyTrackingNumber(phoneLastFour, "4 số cuối SĐT");
+      }
+      window.open(url.toString(), "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    onOpenTracking(trackingNumber);
+  }
+
+  function openTrackingFromDetail(order) {
+    openTrackingOrder(order);
+  }
+
   const tableColumns = [
     {
       ...orderColumns[0],
       render: (_, order) => (
         <OrderTrackingNumber
           order={order}
-          onOpen={onOpenTracking}
+          onOpen={openTrackingOrder}
           onCopy={onCopyTrackingNumber}
         />
       ),
@@ -394,6 +491,24 @@ export default function OrderList({
           pagination={false}
           scroll={{ x: "max-content" }}
           tableLayout="auto"
+          onRow={(order) => ({
+            tabIndex: 0,
+            "aria-label": `Xem chi tiết ${order.product || "đơn hàng"}`,
+            style: { cursor: "pointer" },
+            onClick: (event) => {
+              event.preventDefault();
+              event.stopPropagation();
+              if (
+                event.target.closest(
+                  "button, a, input, textarea, select, [role='button'], [role='menuitem'], .ant-dropdown, .ant-popover",
+                )
+              ) {
+                return;
+              }
+              setViewingOrderData(order);
+              setViewingOrder(true);
+            },
+          })}
           locale={{
             emptyText: (
               <Empty
@@ -409,6 +524,14 @@ export default function OrderList({
       <div className="package-orders-footer">
         Tổng cộng: {filteredOrders.length} đơn hàng
       </div>
+      <OrderDetailDrawer
+        open={viewingOrder}
+        order={viewingOrderData}
+        onClose={() => setViewingOrder(false)}
+        onEdit={onEdit}
+        onCopy={onCopyTrackingNumber}
+        onOpenTracking={openTrackingFromDetail}
+      />
     </section>
   );
 }

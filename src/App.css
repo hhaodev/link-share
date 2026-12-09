@@ -311,7 +311,7 @@
 
 .link-share-qr {
   width: 100%;
-  max-width: 256px;
+  max-width: 512px;
   aspect-ratio: 1 / 1;
 }
 
@@ -630,6 +630,14 @@
   width: 100%;
 }
 
+.package-order-filter-date-range .ant-picker-input {
+  min-width: 0;
+}
+
+.package-order-filter-date-range .ant-picker-input input {
+  min-width: 0;
+}
+
 .package-order-filter-footer {
   display: flex;
   justify-content: flex-end;
@@ -887,5 +895,31 @@
 
   .package-order-form-wide {
     grid-column: auto;
+  }
+
+  .package-order-filter-date-range-popup {
+    left: 12px !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .package-order-filter-date-range-popup .ant-picker-panel-container,
+  .package-order-filter-date-range-popup .ant-picker-range-wrapper,
+  .package-order-filter-date-range-popup .ant-picker-panels {
+    max-width: 100% !important;
+  }
+
+  .package-order-filter-date-range-popup .ant-picker-panel-container {
+    overflow-x: auto;
+  }
+
+  .package-order-filter-date-range-popup .ant-picker-panels {
+    display: flex;
+    width: max-content;
+    min-width: max-content;
+  }
+
+  .package-order-filter-date-range-popup .ant-picker-panel {
+    flex: 0 0 auto;
   }
 }

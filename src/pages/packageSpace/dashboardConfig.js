@@ -62,6 +62,13 @@ export const summaryCards = [
     tone: "red",
   },
   {
+    key: "soldUncollected",
+    label: "Bên thu còn nợ",
+    value: "0 ₫",
+    icon: Clock3,
+    tone: "red",
+  },
+  {
     key: "amountPaid",
     label: "Tiền hàng đã trả",
     value: "0 ₫",
@@ -101,6 +108,16 @@ export const orderStatusOptions = orderStatuses
   .filter((status) => status !== "Tất cả" && status !== "Chưa thu tiền")
   .map((status) => ({ label: status, value: status }));
 
+export const orderStatusColors = {
+  "Đang chuẩn bị": "#c2410c",
+  "Đang chuẩn bị (đã thanh toán)": "#a16207",
+  "Đang vận chuyển": "#1d4ed8",
+  "Đang vận chuyển (đã thanh toán)": "#008c91",
+  "Đã nhận kho": "#7e22ce",
+  "Đã bán ra": "#15803d",
+  "Đã hủy": "#b91c1c",
+};
+
 export const paymentStatusOptions = [
   { label: "Chưa thu tiền", value: "Chưa thu tiền" },
   { label: "Đã thu tiền", value: "Đã thu tiền" },
@@ -115,7 +132,7 @@ export function parseCurrencyInput(value) {
 }
 
 export function getAdditionalCosts(order) {
-  return Array.isArray(order.otherFees) ? order.otherFees : [];
+  return Array.isArray(order?.otherFees) ? order?.otherFees : [];
 }
 
 export function calculateAdditionalCostAdjustment(order) {

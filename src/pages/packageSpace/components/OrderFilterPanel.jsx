@@ -139,20 +139,24 @@ export default function OrderFilterPanel({
           <label className="package-order-filter-label">Ngày đặt hàng</label>
           <DatePicker.RangePicker
             className="package-order-filter-date-range"
+            popupClassName="package-order-filter-date-range-popup"
             format="DD/MM/YYYY"
             placeholder={["Từ ngày", "Đến ngày"]}
             value={draftOrderDateRange}
             onChange={setDraftOrderDateRange}
             size="large"
+            placement="bottomLeft"
           />
           <label className="package-order-filter-label">Ngày nhận hàng</label>
           <DatePicker.RangePicker
             className="package-order-filter-date-range"
+            popupClassName="package-order-filter-date-range-popup"
             format="DD/MM/YYYY"
             placeholder={["Từ ngày", "Đến ngày"]}
             value={draftReceivedDateRange}
             onChange={setDraftReceivedDateRange}
             size="large"
+            placement="bottomLeft"
           />
         </div>
       </Drawer>
