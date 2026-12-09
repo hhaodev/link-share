@@ -1,14 +1,6 @@
 function handleNotificationClick(event) {
   const notificationData = event.notification.data || {};
   const fcmMessage = notificationData.FCM_MSG;
-  const isIOS =
-    /iPhone|iPad|iPod/i.test(self.navigator.userAgent) ||
-    (self.navigator.platform === "MacIntel" &&
-      self.navigator.maxTouchPoints > 1);
-
-  if (fcmMessage && isIOS) {
-    return;
-  }
 
   event.notification.close();
   event.preventDefault();
