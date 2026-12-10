@@ -24,6 +24,7 @@ import ImportOrdersModal from "./components/ImportOrdersModal";
 import OrderList from "./components/OrderList";
 import TrackingDrawer from "./components/TrackingDrawer";
 import { calculateAdditionalCostAdjustment } from "./dashboardConfig";
+import { matchesCustomOrderFilter } from "./customOrderFilters";
 
 function isWithinDateRange(value, range) {
   if (!range?.[0] || !range?.[1] || !value) {
@@ -53,6 +54,7 @@ export default function DashBoard() {
   const [orderDateRange, setOrderDateRange] = useState(null);
   const [receivedDateRange, setReceivedDateRange] = useState(null);
   const [search, setSearch] = useState("");
+  const [activeCustomOrderFilter, setActiveCustomOrderFilter] = useState(null);
   const [addOrderOpen, setAddOrderOpen] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
   const [importOrdersOpen, setImportOrdersOpen] = useState(false);
@@ -73,6 +75,10 @@ export default function DashBoard() {
   const filteredOrders = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return orders.filter((order) => {
+      const matchesCustomFilter = matchesCustomOrderFilter(
+        order,
+        activeCustomOrderFilter,
+      );
       const matchesStatus =
         (selectedOrderStatuses.length === 0 ||
           selectedOrderStatuses.includes(order.orderStatus)) &&
@@ -98,6 +104,7 @@ export default function DashBoard() {
         receivedDateRange,
       );
       return (
+        matchesCustomFilter &&
         matchesStatus &&
         matchesSearch &&
         matchesOrderDate &&
@@ -107,6 +114,7 @@ export default function DashBoard() {
   }, [
     orderDateRange,
     orders,
+    activeCustomOrderFilter,
     receivedDateRange,
     search,
     selectedOrderStatuses,
@@ -463,6 +471,7 @@ export default function DashBoard() {
         }}
         onAdd={openAddOrderModal}
         onImport={() => setImportOrdersOpen(true)}
+        onCustomOrderFilterChange={setActiveCustomOrderFilter}
         onOpenTracking={openTrackingDrawer}
         onCopyTrackingNumber={handleCopyTrackingNumber}
         onEdit={openEditOrderModal}
