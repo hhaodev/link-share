@@ -5,7 +5,7 @@ import {
 
 export const customOrderFilterFields = [
   { key: "product", label: "Sản phẩm", type: "text" },
-  { key: "distributor", label: "Shop", type: "text" },
+  { key: "distributor", label: "Nhà phân phối", type: "text" },
   { key: "trackingNumber", label: "Mã vận đơn", type: "text" },
   { key: "orderNumber", label: "Mã đơn hàng", type: "text" },
   { key: "recipient", label: "Người nhận", type: "text" },

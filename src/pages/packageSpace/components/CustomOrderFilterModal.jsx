@@ -25,7 +25,12 @@ function createRule() {
   };
 }
 
-export default function CustomOrderFilterModal({ open, onCancel, onSave }) {
+export default function CustomOrderFilterModal({
+  open,
+  saving,
+  onCancel,
+  onSave,
+}) {
   const [name, setName] = useState("");
   const [logic, setLogic] = useState("and");
   const [rules, setRules] = useState([createRule()]);
@@ -65,9 +70,12 @@ export default function CustomOrderFilterModal({ open, onCancel, onSave }) {
       open={open}
       onCancel={onCancel}
       onOk={() => onSave({ name: name.trim(), logic, rules })}
+      confirmLoading={saving}
       okText="Lưu tag"
       cancelText="Hủy"
-      okButtonProps={{ disabled: !canSave }}
+      okButtonProps={{ disabled: !canSave || saving }}
+      cancelButtonProps={{ disabled: saving }}
+      closable={!saving}
       destroyOnHidden
     >
       <Space direction="vertical" size="middle" style={{ width: "100%" }}>

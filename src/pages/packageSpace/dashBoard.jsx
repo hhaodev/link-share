@@ -6,6 +6,7 @@ import {
   deleteDoc,
   doc,
   serverTimestamp,
+  setDoc,
   updateDoc,
 } from "firebase/firestore";
 import dayjs from "dayjs";
@@ -49,6 +50,7 @@ export default function DashBoard() {
     loading: ordersLoading,
     error: ordersError,
   } = useUserCollection(user?.uid, "orders", "createdAt");
+  const watchlist = useUserCollection(user?.uid, "watchlist", "updatedAt");
   const [selectedOrderStatuses, setSelectedOrderStatuses] = useState([]);
   const [selectedPaymentStatuses, setSelectedPaymentStatuses] = useState([]);
   const [orderDateRange, setOrderDateRange] = useState(null);
@@ -69,6 +71,8 @@ export default function DashBoard() {
   const [trackingResult, setTrackingResult] = useState(null);
   const [trackingLoading, setTrackingLoading] = useState(false);
   const [trackingError, setTrackingError] = useState("");
+  const [updatingWatchlistTrackingNumber, setUpdatingWatchlistTrackingNumber] =
+    useState("");
   const trackingRequestIdRef = useRef(0);
   const [form] = Form.useForm();
 
@@ -430,6 +434,60 @@ export default function DashBoard() {
     }
   }
 
+  async function toggleTrackingWatchlist(trackingNumber, isWatching, latest) {
+    const normalizedTrackingNumber = String(trackingNumber || "")
+      .trim()
+      .toUpperCase();
+    if (!user?.uid || !/^SPX[A-Z0-9]{8,}$/.test(normalizedTrackingNumber)) {
+      message.error("Không thể cập nhật mã vận đơn SPX trong watchlist");
+      return;
+    }
+
+    const watchlistRef = doc(
+      db,
+      "users",
+      user.uid,
+      "watchlist",
+      normalizedTrackingNumber,
+    );
+    setUpdatingWatchlistTrackingNumber(normalizedTrackingNumber);
+    try {
+      if (isWatching) {
+        await deleteDoc(watchlistRef);
+        message.success("Đã bỏ theo dõi đơn");
+        return;
+      }
+
+      const alreadyWatching = watchlist.items.some(
+        (item) =>
+          String(item.trackingNumber || "").toUpperCase() ===
+          normalizedTrackingNumber,
+      );
+      if (alreadyWatching) {
+        message.info("Đơn này đã có trong watchlist");
+        return;
+      }
+
+      await setDoc(
+        watchlistRef,
+        {
+          trackingNumber: normalizedTrackingNumber,
+          lastCheckpointTime: latest?.time ?? "",
+          lastStatus: latest?.description ?? "",
+          addedAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        },
+        { merge: true },
+      );
+      message.success("Đã theo dõi đơn hàng");
+    } catch (error) {
+      console.error("Failed to update tracking watchlist:", error);
+      message.error("Không thể cập nhật watchlist. Vui lòng thử lại.");
+    } finally {
+      setUpdatingWatchlistTrackingNumber("");
+    }
+  }
+
   function closeTrackingDrawer() {
     trackingRequestIdRef.current += 1;
     setTrackingDrawerOpen(false);
@@ -474,6 +532,10 @@ export default function DashBoard() {
         onCustomOrderFilterChange={setActiveCustomOrderFilter}
         onOpenTracking={openTrackingDrawer}
         onCopyTrackingNumber={handleCopyTrackingNumber}
+        onToggleWatchlist={toggleTrackingWatchlist}
+        watchlistItems={watchlist.items}
+        watchlistLoading={watchlist.loading}
+        updatingWatchlistTrackingNumber={updatingWatchlistTrackingNumber}
         onEdit={openEditOrderModal}
         onShare={handleShareOrder}
         onDelete={setOrderToDelete}
@@ -503,6 +565,10 @@ export default function DashBoard() {
         result={trackingResult}
         externalTracking={externalTracking}
         onClose={closeTrackingDrawer}
+        watchlistItems={watchlist.items}
+        watchlistLoading={watchlist.loading}
+        updatingWatchlistTrackingNumber={updatingWatchlistTrackingNumber}
+        onToggleWatchlist={toggleTrackingWatchlist}
       />
       <DeleteOrderModal
         order={orderToDelete}

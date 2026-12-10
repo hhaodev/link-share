@@ -1,5 +1,5 @@
 import { Button, Descriptions, Drawer, Space, Tag, Typography } from "antd";
-import { Copy } from "lucide-react";
+import { Bell, Copy } from "lucide-react";
 import { formatDate, toVND } from "../../../utils/helpers";
 import {
   calculateAdditionalCostAdjustment,

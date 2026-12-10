@@ -5,6 +5,7 @@ import {
   Empty,
   Input,
   Popconfirm,
+  Spin,
   Space,
   Table,
   Tag,
@@ -21,7 +22,9 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useLayoutEffect, useState } from "react";
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { db } from "../../../firebase";
 import useAntMessage from "../../../hooks/useAntMessage";
 import { formatDate, toVND } from "../../../utils/helpers";
 import {
@@ -331,40 +334,32 @@ function readVisibleColumnKeys(storageKey) {
   }
 }
 
-function readCustomFilterState(storageKey) {
-  try {
-    const storedState = JSON.parse(localStorage.getItem(storageKey));
-    const rawTags = Array.isArray(storedState)
-      ? storedState
-      : storedState?.tags;
-    const tags = Array.isArray(rawTags)
-      ? rawTags.filter(
-          (tag) =>
-            tag &&
-            typeof tag.id === "string" &&
-            typeof tag.name === "string" &&
-            (tag.logic === "and" || tag.logic === "or") &&
-            Array.isArray(tag.rules) &&
-            tag.rules.every(
-              (rule) =>
-                rule &&
-                typeof rule.field === "string" &&
-                typeof rule.operator === "string",
-            ),
-        )
-      : [];
-    return {
-      tags,
-      selectedTagId:
-        typeof storedState?.selectedTagId === "string" &&
-        tags.some((tag) => tag.id === storedState.selectedTagId)
-          ? storedState.selectedTagId
-          : null,
-    };
-  } catch (error) {
-    console.error("Failed to load custom order filters:", error);
-    return { tags: [], selectedTagId: null };
-  }
+function normalizeCustomFilterState(storedState) {
+  const rawTags = Array.isArray(storedState) ? storedState : storedState?.tags;
+  const tags = Array.isArray(rawTags)
+    ? rawTags.filter(
+        (tag) =>
+          tag &&
+          typeof tag.id === "string" &&
+          typeof tag.name === "string" &&
+          (tag.logic === "and" || tag.logic === "or") &&
+          Array.isArray(tag.rules) &&
+          tag.rules.every(
+            (rule) =>
+              rule &&
+              typeof rule.field === "string" &&
+              typeof rule.operator === "string",
+          ),
+      )
+    : [];
+  return {
+    tags,
+    selectedTagId:
+      typeof storedState?.selectedTagId === "string" &&
+      tags.some((tag) => tag.id === storedState.selectedTagId)
+        ? storedState.selectedTagId
+        : null,
+  };
 }
 
 export default function OrderList({
@@ -384,6 +379,10 @@ export default function OrderList({
   onImport,
   onOpenTracking,
   onCopyTrackingNumber,
+  onToggleWatchlist,
+  watchlistItems,
+  watchlistLoading,
+  updatingWatchlistTrackingNumber,
   onEdit,
   onShare,
   onDelete,
@@ -400,30 +399,71 @@ export default function OrderList({
   const [loadedStorageKey, setLoadedStorageKey] = useState(null);
   const [viewingOrder, setViewingOrder] = useState(false);
   const [viewingOrderData, setViewingOrderData] = useState(null);
+  const viewingSpxTrackingNumber =
+    String(viewingOrderData?.trackingNumber || "")
+      .match(/\bSPX[A-Z0-9]{8,}\b/i)?.[0]
+      .toUpperCase() || "";
   const [selectedOrderIds, setSelectedOrderIds] = useState([]);
   const [customFilterTags, setCustomFilterTags] = useState([]);
+  const [customFilterTagsLoading, setCustomFilterTagsLoading] = useState(true);
+  const [customFilterTagsLoadError, setCustomFilterTagsLoadError] =
+    useState(false);
   const [activeCustomFilterTagId, setActiveCustomFilterTagId] = useState(null);
+  const [savingCustomFilterState, setSavingCustomFilterState] = useState(false);
   const [createCustomFilterOpen, setCreateCustomFilterOpen] = useState(false);
-  const customFilterStorageKey = `package-order-filter-tags:${userId || "default"}`;
 
   useLayoutEffect(() => {
     setVisibleColumnKeys(readVisibleColumnKeys(storageKey));
     setLoadedStorageKey(storageKey);
   }, [storageKey]);
 
-  useLayoutEffect(() => {
-    const storedFilterState = readCustomFilterState(customFilterStorageKey);
-    const selectedTag = storedFilterState.tags.find(
-      ({ id }) => id === storedFilterState.selectedTagId,
+  useEffect(() => {
+    if (!userId) {
+      setCustomFilterTags([]);
+      setCustomFilterTagsLoading(false);
+      setCustomFilterTagsLoadError(false);
+      setActiveCustomFilterTagId(null);
+      onCustomOrderFilterChange(null);
+      return undefined;
+    }
+
+    setCustomFilterTagsLoading(true);
+    setCustomFilterTagsLoadError(false);
+    const filterDocument = doc(
+      db,
+      "users",
+      userId,
+      "accountSettings",
+      "orderFilters",
     );
-    setCustomFilterTags(storedFilterState.tags);
-    setActiveCustomFilterTagId(selectedTag?.id ?? null);
-    onCustomOrderFilterChange(
-      selectedTag
-        ? { logic: selectedTag.logic, rules: selectedTag.rules }
-        : null,
+    const unsubscribe = onSnapshot(
+      filterDocument,
+      (snapshot) => {
+        const storedFilterState = normalizeCustomFilterState(
+          snapshot.exists() ? snapshot.data() : null,
+        );
+        const selectedTag = storedFilterState.tags.find(
+          ({ id }) => id === storedFilterState.selectedTagId,
+        );
+        setCustomFilterTags(storedFilterState.tags);
+        setCustomFilterTagsLoading(false);
+        setCustomFilterTagsLoadError(false);
+        setActiveCustomFilterTagId(selectedTag?.id ?? null);
+        onCustomOrderFilterChange(
+          selectedTag
+            ? { logic: selectedTag.logic, rules: selectedTag.rules }
+            : null,
+        );
+      },
+      (error) => {
+        console.error("Failed to sync custom order filters:", error);
+        setCustomFilterTagsLoading(false);
+        setCustomFilterTagsLoadError(true);
+        message.error("Không thể tải tag lọc từ tài khoản");
+      },
     );
-  }, [customFilterStorageKey, onCustomOrderFilterChange]);
+    return unsubscribe;
+  }, [message, onCustomOrderFilterChange, userId]);
 
   useLayoutEffect(() => {
     if (loadedStorageKey !== storageKey) return;
@@ -477,27 +517,32 @@ export default function OrderList({
     openTrackingOrder(order);
   }
 
-  function persistCustomFilterState(tags, selectedTagId) {
+  async function persistCustomFilterState(tags, selectedTagId) {
+    if (!userId || savingCustomFilterState) return false;
+    setSavingCustomFilterState(true);
     try {
-      localStorage.setItem(
-        customFilterStorageKey,
-        JSON.stringify({ tags, selectedTagId }),
+      await setDoc(
+        doc(db, "users", userId, "accountSettings", "orderFilters"),
+        { tags, selectedTagId },
+        { merge: true },
       );
       return true;
     } catch (error) {
       console.error("Failed to save custom order filters:", error);
-      message.error("Không thể lưu trạng thái bộ lọc đơn hàng");
+      message.error("Không thể đồng bộ tag lọc lên tài khoản");
       return false;
+    } finally {
+      setSavingCustomFilterState(false);
     }
   }
 
-  function saveCustomFilterTag(filter) {
+  async function saveCustomFilterTag(filter) {
     const tag = {
       ...filter,
       id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
     };
     const nextTags = [...customFilterTags, tag];
-    if (!persistCustomFilterState(nextTags, tag.id)) {
+    if (!(await persistCustomFilterState(nextTags, tag.id))) {
       return;
     }
     setCustomFilterTags(nextTags);
@@ -507,10 +552,10 @@ export default function OrderList({
     message.success(`Đã tạo tag "${tag.name}"`);
   }
 
-  function toggleCustomFilterTag(tag) {
+  async function toggleCustomFilterTag(tag) {
     const selectedTag = activeCustomFilterTagId === tag.id ? null : tag;
     const selectedTagId = selectedTag?.id ?? null;
-    if (!persistCustomFilterState(customFilterTags, selectedTagId)) {
+    if (!(await persistCustomFilterState(customFilterTags, selectedTagId))) {
       return;
     }
     setActiveCustomFilterTagId(selectedTag?.id ?? null);
@@ -521,11 +566,11 @@ export default function OrderList({
     );
   }
 
-  function removeCustomFilterTag(tag) {
+  async function removeCustomFilterTag(tag) {
     const nextTags = customFilterTags.filter(({ id }) => id !== tag.id);
     const selectedTagId =
       activeCustomFilterTagId === tag.id ? null : activeCustomFilterTagId;
-    if (!persistCustomFilterState(nextTags, selectedTagId)) {
+    if (!(await persistCustomFilterState(nextTags, selectedTagId))) {
       return;
     }
     setCustomFilterTags(nextTags);
@@ -681,11 +726,19 @@ export default function OrderList({
       >
         <Space wrap>
           <Typography.Text strong>Tag:</Typography.Text>
+          {(customFilterTagsLoading || savingCustomFilterState) && (
+            <Spin size="small" />
+          )}
           {customFilterTags.map((tag) => (
             <Space.Compact key={tag.id} size={0}>
               <Tag.CheckableTag
                 size="medium"
                 checked={activeCustomFilterTagId === tag.id}
+                disabled={
+                  customFilterTagsLoading ||
+                  savingCustomFilterState ||
+                  customFilterTagsLoadError
+                }
                 onChange={() => toggleCustomFilterTag(tag)}
                 style={{ display: "flex", alignItems: "center" }}
               >
@@ -697,6 +750,11 @@ export default function OrderList({
                 size="medium"
                 icon={<X size={14} aria-hidden="true" />}
                 aria-label={`Xóa tag ${tag.name}`}
+                disabled={
+                  customFilterTagsLoading ||
+                  savingCustomFilterState ||
+                  customFilterTagsLoadError
+                }
                 onClick={() => removeCustomFilterTag(tag)}
               />
             </Space.Compact>
@@ -704,6 +762,11 @@ export default function OrderList({
           <Button
             size="medium"
             icon={<Plus size={14} aria-hidden="true" />}
+            disabled={
+              customFilterTagsLoading ||
+              savingCustomFilterState ||
+              customFilterTagsLoadError
+            }
             onClick={() => setCreateCustomFilterOpen(true)}
           >
             Tạo tag
@@ -773,9 +836,20 @@ export default function OrderList({
         onEdit={onEdit}
         onCopy={onCopyTrackingNumber}
         onOpenTracking={openTrackingFromDetail}
+        onToggleWatchlist={onToggleWatchlist}
+        isWatching={watchlistItems.some(
+          (item) =>
+            String(item.trackingNumber || "").trim().toUpperCase() ===
+            viewingSpxTrackingNumber,
+        )}
+        updatingWatchlist={
+          updatingWatchlistTrackingNumber === viewingSpxTrackingNumber
+        }
+        watchlistLoading={watchlistLoading}
       />
       <CustomOrderFilterModal
         open={createCustomFilterOpen}
+        saving={savingCustomFilterState}
         onCancel={() => setCreateCustomFilterOpen(false)}
         onSave={saveCustomFilterTag}
       />
