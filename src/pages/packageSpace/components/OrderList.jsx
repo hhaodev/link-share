@@ -11,11 +11,14 @@ import {
 } from "antd";
 import {
   Copy,
+  Download,
+  FileSpreadsheet,
   MoreHorizontal,
   Pencil,
   Plus,
   Share2,
   Trash2,
+  Upload,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { formatDate, toVND } from "../../../utils/helpers";
@@ -28,6 +31,7 @@ import {
   orderStatusColors,
 } from "../dashboardConfig";
 import OrderDetailDrawer from "./OrderDetailDrawer";
+import { buildOrdersXlsx, mapOrdersForExport } from "../exportOrdersXlsx";
 
 function OrderActions({ order, onEdit, onShare, onDelete }) {
   return (
@@ -339,6 +343,7 @@ export default function OrderList({
   receivedDateRange,
   onApplyFilters,
   onAdd,
+  onImport,
   onOpenTracking,
   onCopyTrackingNumber,
   onEdit,
@@ -407,6 +412,25 @@ export default function OrderList({
     openTrackingOrder(order);
   }
 
+  function exportOrders() {
+    try {
+      const exportData = mapOrdersForExport(orders);
+      const blob = buildOrdersXlsx(exportData);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `don-hang-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      message.success(`Đã xuất toàn bộ ${orders.length} đơn hàng`);
+    } catch (error) {
+      console.error("Failed to export package orders:", error);
+      message.error("Không thể xuất dữ liệu đơn hàng");
+    }
+  }
+
   const tableColumns = [
     {
       ...orderColumns[0],
@@ -451,6 +475,30 @@ export default function OrderList({
           size="large"
         />
         <Space.Compact>
+          <Dropdown
+            trigger={["click"]}
+            menu={{
+              items: [
+                {
+                  key: "import",
+                  label: "Nhập từ Excel",
+                  icon: <Upload size={16} aria-hidden="true" />,
+                  onClick: onImport,
+                },
+                {
+                  key: "export",
+                  label: `Xuất toàn bộ dữ liệu (${orders.length})`,
+                  icon: <Download size={16} aria-hidden="true" />,
+                  disabled: orders.length === 0,
+                  onClick: exportOrders,
+                },
+              ],
+            }}
+          >
+            <Button size="large" title="Nhập hoặc xuất Excel">
+              Excel
+            </Button>
+          </Dropdown>
           <ColumnConfigFilter
             columns={tableColumns?.map(({ key, title }) => ({ key, title }))}
             visibleKeys={visibleColumnKeys}

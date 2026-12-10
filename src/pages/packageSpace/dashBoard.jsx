@@ -1,6 +1,7 @@
 import { Form } from "antd";
 import {
   addDoc,
+  writeBatch,
   collection,
   deleteDoc,
   doc,
@@ -19,6 +20,7 @@ import { fetchTracking } from "../../utils/spxApi";
 import DashboardSummary from "./components/DashboardSummary";
 import DeleteOrderModal from "./components/DeleteOrderModal";
 import OrderFormDrawer from "./components/OrderFormDrawer";
+import ImportOrdersModal from "./components/ImportOrdersModal";
 import OrderList from "./components/OrderList";
 import TrackingDrawer from "./components/TrackingDrawer";
 import { calculateAdditionalCostAdjustment } from "./dashboardConfig";
@@ -53,6 +55,8 @@ export default function DashBoard() {
   const [search, setSearch] = useState("");
   const [addOrderOpen, setAddOrderOpen] = useState(false);
   const [savingOrder, setSavingOrder] = useState(false);
+  const [importOrdersOpen, setImportOrdersOpen] = useState(false);
+  const [importingOrders, setImportingOrders] = useState(false);
   const [editingOrder, setEditingOrder] = useState(null);
   const [orderToDelete, setOrderToDelete] = useState(null);
   const [deletingOrder, setDeletingOrder] = useState(false);
@@ -262,6 +266,48 @@ export default function DashBoard() {
     }
   }
 
+  async function handleImportOrders(importedOrders) {
+    if (!user?.uid || importedOrders.length === 0) {
+      return false;
+    }
+
+    setImportingOrders(true);
+    let importedCount = 0;
+    try {
+      const ordersCollection = collection(db, "users", user.uid, "orders");
+      for (let offset = 0; offset < importedOrders.length; offset += 500) {
+        const batch = writeBatch(db);
+        const orderChunk = importedOrders.slice(offset, offset + 500);
+        orderChunk.forEach((order) => {
+          const orderRef = doc(ordersCollection);
+          batch.set(orderRef, {
+            ...order,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        });
+        await batch.commit();
+        importedCount += orderChunk.length;
+      }
+
+      message.success(`Đã nhập ${importedCount} đơn hàng`);
+      return true;
+    } catch (error) {
+      console.error("Failed to import package orders:", error);
+      if (importedCount > 0) {
+        message.error(
+          `Đã nhập ${importedCount} đơn hàng trước khi xảy ra lỗi. Vui lòng kiểm tra danh sách trước khi nhập lại.`,
+        );
+        setImportOrdersOpen(false);
+        return true;
+      }
+      message.error("Không thể nhập đơn hàng. Vui lòng thử lại.");
+      return false;
+    } finally {
+      setImportingOrders(false);
+    }
+  }
+
   async function handleDeleteOrder() {
     if (!orderToDelete) {
       return;
@@ -380,6 +426,7 @@ export default function DashBoard() {
           setReceivedDateRange(filters.receivedDateRange);
         }}
         onAdd={openAddOrderModal}
+        onImport={() => setImportOrdersOpen(true)}
         onOpenTracking={openTrackingDrawer}
         onCopyTrackingNumber={handleCopyTrackingNumber}
         onEdit={openEditOrderModal}
@@ -393,6 +440,12 @@ export default function DashBoard() {
         saving={savingOrder}
         onClose={closeAddOrderModal}
         onSave={handleSaveOrder}
+      />
+      <ImportOrdersModal
+        open={importOrdersOpen}
+        saving={importingOrders}
+        onClose={() => setImportOrdersOpen(false)}
+        onImport={handleImportOrders}
       />
       <TrackingDrawer
         trackingNumber={trackingDrawerNumber}
