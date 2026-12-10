@@ -4,6 +4,7 @@ import {
   Dropdown,
   Empty,
   Input,
+  Popconfirm,
   Space,
   Table,
   Tag,
@@ -12,7 +13,6 @@ import {
 import {
   Copy,
   Download,
-  FileSpreadsheet,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -349,6 +349,9 @@ export default function OrderList({
   onEdit,
   onShare,
   onDelete,
+  summaryValues,
+  onDeleteSelected,
+  deletingSelectedOrders,
 }) {
   const message = useAntMessage();
   const storageKey = columnPreferenceKey(userId);
@@ -358,6 +361,7 @@ export default function OrderList({
   const [loadedStorageKey, setLoadedStorageKey] = useState(null);
   const [viewingOrder, setViewingOrder] = useState(false);
   const [viewingOrderData, setViewingOrderData] = useState(null);
+  const [selectedOrderIds, setSelectedOrderIds] = useState([]);
 
   useEffect(() => {
     setVisibleColumnKeys(readVisibleColumnKeys(storageKey));
@@ -374,6 +378,10 @@ export default function OrderList({
       message.error("Không thể lưu cấu hình cột bảng");
     }
   }, [loadedStorageKey, message, storageKey, visibleColumnKeys]);
+
+  useEffect(() => {
+    setSelectedOrderIds([]);
+  }, [filteredOrders]);
 
   function openTrackingOrder(order) {
     const trackingNumber = String(order.trackingNumber || "").trim();
@@ -414,7 +422,7 @@ export default function OrderList({
 
   function exportOrders() {
     try {
-      const exportData = mapOrdersForExport(orders);
+      const exportData = mapOrdersForExport(orders, summaryValues);
       const blob = buildOrdersXlsx(exportData);
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -475,6 +483,32 @@ export default function OrderList({
           size="large"
         />
         <Space.Compact>
+          {selectedOrderIds.length > 0 && (
+            <Popconfirm
+              title={`Xóa ${selectedOrderIds.length} đơn hàng đã chọn?`}
+              description="Thao tác này không thể hoàn tác."
+              okText="Xóa"
+              cancelText="Hủy"
+              okButtonProps={{
+                danger: true,
+                loading: deletingSelectedOrders,
+              }}
+              onConfirm={async () => {
+                const deleted = await onDeleteSelected(selectedOrderIds);
+                if (deleted) setSelectedOrderIds([]);
+              }}
+            >
+              <Button
+                type="primary"
+                danger
+                size="large"
+                icon={<Trash2 size={16} aria-hidden="true" />}
+                loading={deletingSelectedOrders}
+              >
+                ({selectedOrderIds.length})
+              </Button>
+            </Popconfirm>
+          )}
           <Dropdown
             trigger={["click"]}
             menu={{
@@ -533,6 +567,10 @@ export default function OrderList({
       <div className="package-orders-table">
         <Table
           rowKey="id"
+          rowSelection={{
+            selectedRowKeys: selectedOrderIds,
+            onChange: setSelectedOrderIds,
+          }}
           columns={visibleColumns}
           dataSource={filteredOrders}
           loading={loading}

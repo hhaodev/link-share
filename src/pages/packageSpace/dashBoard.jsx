@@ -60,6 +60,7 @@ export default function DashBoard() {
   const [editingOrder, setEditingOrder] = useState(null);
   const [orderToDelete, setOrderToDelete] = useState(null);
   const [deletingOrder, setDeletingOrder] = useState(false);
+  const [deletingSelectedOrders, setDeletingSelectedOrders] = useState(false);
   const [trackingDrawerOpen, setTrackingDrawerOpen] = useState(false);
   const [trackingDrawerNumber, setTrackingDrawerNumber] = useState("");
   const [externalTracking, setExternalTracking] = useState(null);
@@ -308,6 +309,41 @@ export default function DashBoard() {
     }
   }
 
+  async function handleDeleteSelectedOrders(orderIds) {
+    if (!user?.uid || orderIds.length === 0) {
+      return false;
+    }
+
+    setDeletingSelectedOrders(true);
+    let deletedCount = 0;
+    try {
+      for (let offset = 0; offset < orderIds.length; offset += 500) {
+        const batch = writeBatch(db);
+        const idChunk = orderIds.slice(offset, offset + 500);
+        idChunk.forEach((orderId) => {
+          batch.delete(doc(db, "users", user.uid, "orders", orderId));
+        });
+        await batch.commit();
+        deletedCount += idChunk.length;
+      }
+
+      message.success(`Đã xóa ${deletedCount} đơn hàng`);
+      return true;
+    } catch (error) {
+      console.error("Failed to delete selected package orders:", error);
+      if (deletedCount > 0) {
+        message.error(
+          `Đã xóa ${deletedCount} đơn hàng trước khi xảy ra lỗi. Hãy kiểm tra danh sách và thử lại với các đơn còn lại.`,
+        );
+        return true;
+      }
+      message.error("Không thể xóa các đơn hàng đã chọn. Vui lòng thử lại.");
+      return false;
+    } finally {
+      setDeletingSelectedOrders(false);
+    }
+  }
+
   async function handleDeleteOrder() {
     if (!orderToDelete) {
       return;
@@ -432,6 +468,9 @@ export default function DashBoard() {
         onEdit={openEditOrderModal}
         onShare={handleShareOrder}
         onDelete={setOrderToDelete}
+        summaryValues={summaryValues}
+        onDeleteSelected={handleDeleteSelectedOrders}
+        deletingSelectedOrders={deletingSelectedOrders}
       />
       <OrderFormDrawer
         form={form}

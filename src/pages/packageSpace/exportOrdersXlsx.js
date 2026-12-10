@@ -1,5 +1,6 @@
 import { strToU8, zipSync } from "fflate";
 import { formatDate, toVND } from "../../utils/helpers";
+import { summaryCards } from "./dashboardConfig";
 
 const spreadsheetMimeType =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
@@ -132,18 +133,35 @@ function createCell(value, reference) {
   return `<c r="${reference}" t="inlineStr"><is><t xml:space="preserve">${escapeXml(serializedValue)}</t></is></c>`;
 }
 
-export function mapOrdersForExport(orders) {
+export function mapOrdersForExport(orders, summaryValues) {
   return {
-    headers: exportColumns.map(({ title }) => title),
-    rows: orders.map((order) => exportColumns.map(({ value }) => value(order))),
+    sheets: [
+      {
+        name: "Đơn hàng",
+        headers: exportColumns.map(({ title }) => title),
+        rows: orders.map((order) =>
+          exportColumns.map(({ value }) => value(order)),
+        ),
+      },
+      {
+        name: "Tổng quan",
+        headers: ["Thẻ tổng quan", "Giá trị"],
+        rows: summaryCards
+          .filter(({ key }) => key !== "walletBalance")
+          .map(({ key, label, detail }) => [
+            detail ? `${label} (${detail})` : label,
+            summaryValues[key] ?? "0 ₫",
+          ]),
+      },
+    ],
   };
 }
 
-export function buildOrdersXlsx({ headers, rows }) {
+function buildWorksheetXml({ headers, rows }) {
   const sheetRows = [headers, ...rows];
   const lastColumn = columnName(Math.max(headers.length - 1, 0));
   const columnWidths = headers
-    .map((header, columnIndex) => {
+    .map((_, columnIndex) => {
       const longestValue = sheetRows.reduce((longest, row) => {
         const cellValue = serializeValue(row[columnIndex]);
         const lineLengths = String(cellValue ?? "")
@@ -165,22 +183,47 @@ export function buildOrdersXlsx({ headers, rows }) {
           .join("")}</row>`,
     )
     .join("");
-  const worksheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${lastColumn}${sheetRows.length}"/><cols>${columnWidths}</cols><sheetData>${xmlRows}</sheetData></worksheet>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${lastColumn}${sheetRows.length}"/><cols>${columnWidths}</cols><sheetData>${xmlRows}</sheetData></worksheet>`;
+}
+
+export function buildOrdersXlsx({ sheets }) {
+  const contentTypeOverrides = sheets
+    .map(
+      (_, index) =>
+        `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`,
+    )
+    .join("");
+  const workbookSheets = sheets
+    .map(
+      (sheet, index) =>
+        `<sheet name="${escapeXml(sheet.name)}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`,
+    )
+    .join("");
+  const workbookRelationships = sheets
+    .map(
+      (_, index) =>
+        `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`,
+    )
+    .join("");
   const files = {
     "[Content_Types].xml": strToU8(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>${contentTypeOverrides}</Types>`,
     ),
     "_rels/.rels": strToU8(
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>',
     ),
     "xl/workbook.xml": strToU8(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Orders" sheetId="1" r:id="rId1"/></sheets></workbook>',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${workbookSheets}</sheets></workbook>`,
     ),
     "xl/_rels/workbook.xml.rels": strToU8(
-      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${workbookRelationships}</Relationships>`,
     ),
-    "xl/worksheets/sheet1.xml": strToU8(worksheet),
   };
+  sheets.forEach((sheet, index) => {
+    files[`xl/worksheets/sheet${index + 1}.xml`] = strToU8(
+      buildWorksheetXml(sheet),
+    );
+  });
 
   return new Blob([zipSync(files)], { type: spreadsheetMimeType });
 }
