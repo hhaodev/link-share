@@ -1,34 +1,13 @@
 import { strToU8, zipSync } from "fflate";
+import { formatDate, toVND } from "../../utils/helpers";
 
 const spreadsheetMimeType =
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-const moneyFormatter = new Intl.NumberFormat("vi-VN");
-const dateFormatter = new Intl.DateTimeFormat("vi-VN");
-const dateTimeFormatter = new Intl.DateTimeFormat("vi-VN", {
-  dateStyle: "short",
-  timeStyle: "short",
-});
-
-function formatExportDate(value, includeTime = false) {
-  if (!value) return null;
-  if (typeof value === "string") {
-    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
-    if (match) {
-      return `${match[3]}/${match[2]}/${match[1]}`;
-    }
-  }
-
-  const date =
-    typeof value?.toDate === "function"
-      ? value.toDate()
-      : value instanceof Date
-        ? value
-        : new Date(value);
-  if (Number.isNaN(date.getTime())) return String(value);
-  return includeTime
-    ? dateTimeFormatter.format(date)
-    : dateFormatter.format(date);
+function formatFirestoreDate(value) {
+  const timestamp =
+    typeof value?.toDate === "function" ? value.toDate() : value;
+  return formatDate(timestamp);
 }
 
 const exportColumns = [
@@ -38,8 +17,15 @@ const exportColumns = [
   { title: "Shop", value: (order) => order.distributor },
   { title: "Trạng thái đơn hàng", value: (order) => order.orderStatus },
   { title: "Trạng thái thu tiền", value: (order) => order.paymentStatus },
-  { title: "Giá nhập (₫)", value: (order) => order.cost },
-  { title: "Giá bán (₫)", value: (order) => order.salePrice },
+  {
+    title: "Giá nhập (₫)",
+    value: (order) => (order.cost == null ? "" : toVND(Number(order.cost))),
+  },
+  {
+    title: "Giá bán (₫)",
+    value: (order) =>
+      order.salePrice == null ? "" : toVND(Number(order.salePrice)),
+  },
   {
     title: "Chi phí khác",
     value: (order) =>
@@ -47,7 +33,7 @@ const exportColumns = [
         .filter((fee) => fee?.amount != null)
         .map(
           (fee) =>
-            `${fee.operator === "-" ? "-" : "+"}${moneyFormatter.format(Number(fee.amount) || 0)} ₫`,
+            `${fee.operator === "-" ? "-" : "+"}${toVND(Number(fee.amount) || 0)}`,
         )
         .join(" / "),
   },
@@ -56,19 +42,19 @@ const exportColumns = [
   { title: "Địa chỉ nhận hàng", value: (order) => order.receivedAddress },
   {
     title: "Ngày đặt hàng",
-    value: (order) => formatExportDate(order.orderDate),
+    value: (order) => formatDate(order.orderDate),
   },
   {
     title: "Ngày nhận hàng",
-    value: (order) => formatExportDate(order.receivedDate),
+    value: (order) => formatDate(order.receivedDate),
   },
   {
     title: "Ngày tạo",
-    value: (order) => formatExportDate(order.createdAt, true),
+    value: (order) => formatFirestoreDate(order.createdAt),
   },
   {
     title: "Cập nhật lần cuối",
-    value: (order) => formatExportDate(order.updatedAt, true),
+    value: (order) => formatFirestoreDate(order.updatedAt),
   },
 ];
 
@@ -156,6 +142,19 @@ export function mapOrdersForExport(orders) {
 export function buildOrdersXlsx({ headers, rows }) {
   const sheetRows = [headers, ...rows];
   const lastColumn = columnName(Math.max(headers.length - 1, 0));
+  const columnWidths = headers
+    .map((header, columnIndex) => {
+      const longestValue = sheetRows.reduce((longest, row) => {
+        const cellValue = serializeValue(row[columnIndex]);
+        const lineLengths = String(cellValue ?? "")
+          .split(/\r?\n/)
+          .map((line) => line.length);
+        return Math.max(longest, ...lineLengths);
+      }, 0);
+      const width = Math.min(Math.max(longestValue + 2, 12), 80);
+      return `<col min="${columnIndex + 1}" max="${columnIndex + 1}" width="${width}" bestFit="1" customWidth="1"/>`;
+    })
+    .join("");
   const xmlRows = sheetRows
     .map(
       (row, rowIndex) =>
@@ -166,7 +165,7 @@ export function buildOrdersXlsx({ headers, rows }) {
           .join("")}</row>`,
     )
     .join("");
-  const worksheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${lastColumn}${sheetRows.length}"/><sheetData>${xmlRows}</sheetData></worksheet>`;
+  const worksheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${lastColumn}${sheetRows.length}"/><cols>${columnWidths}</cols><sheetData>${xmlRows}</sheetData></worksheet>`;
   const files = {
     "[Content_Types].xml": strToU8(
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>',

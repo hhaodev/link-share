@@ -2,6 +2,7 @@ import { Alert, Button, Input, Modal, Space, Table, Typography } from "antd";
 import { Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { parsePastedOrders, readXlsxRows } from "../orderImport";
+import { toVND } from "../../../utils/helpers";
 
 const previewColumns = [
   {
@@ -17,11 +18,13 @@ const previewColumns = [
   {
     title: "Giá nhập",
     dataIndex: "cost",
+    render: (value) => toVND(value),
     key: "cost",
   },
   {
     title: "Giá bán",
     dataIndex: "salePrice",
+    render: (value) => toVND(value),
     key: "salePrice",
   },
 ];
