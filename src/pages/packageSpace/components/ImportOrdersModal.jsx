@@ -109,7 +109,7 @@ export default function ImportOrdersModal({ open, saving, onClose, onImport }) {
         hidden
         disabled={saving}
       />
-      <Space direction="vertical" size="middle" style={{ width: "100%" }}>
+      <Space vertical size="middle" style={{ width: "100%" }}>
         <Typography.Paragraph style={{ marginBottom: 0 }}>
           Sao chép các ô trong Excel rồi dán vào đây. Dữ liệu gồm 4 cột theo thứ
           tự: Sản phẩm, Shop, Giá nhập, Giá bán. Có thể dán kèm hàng tiêu đề.

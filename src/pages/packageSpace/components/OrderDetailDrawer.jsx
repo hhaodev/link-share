@@ -131,7 +131,7 @@ export default function OrderDetailDrawer({
         </Descriptions.Item>
         <Descriptions.Item label="Chi phí khác">
           {additionalCosts.length ? (
-            <Space direction="vertical" size={2}>
+            <Space vertical size={2}>
               {additionalCosts.map((cost, index) => (
                 <Typography.Text
                   key={`${cost.operator}-${cost.amount}-${index}`}

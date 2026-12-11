@@ -577,6 +577,7 @@ export default function OrderList({
   }
 
   async function toggleCustomFilterTag(tag) {
+    if (customFilterTagsLoading || savingCustomFilterState) return;
     const selectedTag = activeCustomFilterTagId === tag.id ? null : tag;
     const selectedTagId = selectedTag?.id ?? null;
     if (!(await persistCustomFilterState(customFilterTags, selectedTagId))) {
@@ -784,20 +785,21 @@ export default function OrderList({
         <Space wrap>
           <Typography.Text strong>Tag:</Typography.Text>
           {customFilterTags.map((tag, index) => (
-            <Space.Compact key={tag.id} size={0}>
-              <Tag.CheckableTag
+            <Space.Compact key={tag.id}>
+              <Button
+                type={
+                  activeCustomFilterTagId === tag.id ? "primary" : "default"
+                }
                 size="medium"
-                checked={activeCustomFilterTagId === tag.id}
                 disabled={
                   customFilterTagsLoading ||
                   savingCustomFilterState ||
                   customFilterTagsLoadError
                 }
-                onChange={() => toggleCustomFilterTag(tag)}
-                style={{ display: "flex", alignItems: "center" }}
+                onClick={() => toggleCustomFilterTag(tag)}
               >
                 {tag.name}
-              </Tag.CheckableTag>
+              </Button>
               <Dropdown
                 trigger={["click"]}
                 placement="bottomRight"
@@ -839,7 +841,6 @@ export default function OrderList({
                 }}
               >
                 <Button
-                  type="text"
                   size="medium"
                   icon={<MoreHorizontal size={14} aria-hidden="true" />}
                   aria-label={`Tùy chọn tag ${tag.name}`}
@@ -852,20 +853,22 @@ export default function OrderList({
               </Dropdown>
             </Space.Compact>
           ))}
-          <Button
-            size="medium"
-            icon={<Plus size={14} aria-hidden="true" />}
-            disabled={
-              customFilterTagsLoading ||
-              savingCustomFilterState ||
-              customFilterTagsLoadError
-            }
-            onClick={() => openCustomFilterDrawer()}
-          >
-            Tạo tag
-          </Button>
+          {!customFilterTagsLoading &&
+            !savingCustomFilterState &&
+            !customFilterTagsLoadError && (
+              <Button
+                size="medium"
+                icon={<Plus size={14} aria-hidden="true" />}
+                disabled={
+                  customFilterTagsLoading ||
+                  savingCustomFilterState ||
+                  customFilterTagsLoadError
+                }
+                onClick={() => openCustomFilterDrawer()}
+              />
+            )}
           {(customFilterTagsLoading || savingCustomFilterState) && (
-            <Spin size="small" />
+            <Button disabled icon={<Spin size="small" />} />
           )}
         </Space>
       </div>
