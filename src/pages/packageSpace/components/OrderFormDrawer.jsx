@@ -176,10 +176,18 @@ export default function OrderFormDrawer({
         }}
       >
         <div className="package-order-form-grid">
-          <Form.Item label="Mã vận đơn" name="trackingNumber">
+          <Form.Item
+            label="Mã vận đơn"
+            name="trackingNumber"
+            normalize={(value) => value?.toUpperCase()}
+          >
             <Input placeholder="Mã vận đơn" maxLength={100} size="large" />
           </Form.Item>
-          <Form.Item label="Mã đơn hàng" name="orderNumber">
+          <Form.Item
+            label="Mã đơn hàng"
+            name="orderNumber"
+            normalize={(value) => value?.toUpperCase()}
+          >
             <Input placeholder="Mã đơn hàng" maxLength={100} size="large" />
           </Form.Item>
           <Form.Item
