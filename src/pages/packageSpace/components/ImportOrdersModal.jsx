@@ -3,6 +3,7 @@ import { Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { parsePastedOrders, readXlsxRows } from "../orderImport";
 import { toVND } from "../../../utils/helpers";
+import { ModalSizes } from "../../../contants";
 
 const previewColumns = [
   {
@@ -84,7 +85,7 @@ export default function ImportOrdersModal({ open, saving, onClose, onImport }) {
       closable={!saving}
       mask={{ closable: !saving }}
       keyboard={!saving}
-      width={900}
+      width={ModalSizes.extra}
       centered
       footer={[
         <Button key="cancel" onClick={handleClose} disabled={saving}>

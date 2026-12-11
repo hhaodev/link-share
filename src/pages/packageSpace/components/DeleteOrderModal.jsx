@@ -1,4 +1,5 @@
 import { Modal, Typography } from "antd";
+import { ModalSizes } from "../../../contants";
 
 export default function DeleteOrderModal({
   order,
@@ -25,7 +26,7 @@ export default function DeleteOrderModal({
       }}
       keyboard={!deleting}
       centered
-      width={300}
+      width={ModalSizes.small}
     >
       {isBulkDelete ? (
         <Typography.Paragraph>

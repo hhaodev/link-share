@@ -1,10 +1,27 @@
 import { useState } from "react";
-import { Button, Input, Modal, QRCode, Space, Typography } from "antd";
-import { Check, Copy, Pencil, Share2, Trash2, X } from "lucide-react";
+import {
+  Button,
+  Dropdown,
+  Input,
+  Modal,
+  QRCode,
+  Space,
+  Typography,
+} from "antd";
+import {
+  Check,
+  Copy,
+  MoreHorizontal,
+  Pencil,
+  QrCode,
+  Trash2,
+  X,
+} from "lucide-react";
 import { deleteDoc, doc, updateDoc } from "firebase/firestore";
 import { db } from "../../firebase";
 import useAntMessage from "../../hooks/useAntMessage";
 import { getDomain, isValidUrl, timeAgo } from "../../utils/helpers";
+import { ModalSizes } from "../../contants";
 
 export default function LinkItem({ link, boxId, canManageLink }) {
   const message = useAntMessage();
@@ -155,73 +172,61 @@ export default function LinkItem({ link, boxId, canManageLink }) {
               </Typography.Text>
               <Button
                 type="text"
-                icon={<Share2 size={16} aria-hidden="true" />}
+                icon={<QrCode size={16} aria-hidden="true" />}
                 onClick={() => setShareOpen(true)}
                 aria-label="Chia sẻ link bằng QR"
               />
               <Button
                 type="text"
-                icon={<Pencil size={16} aria-hidden="true" />}
-                disabled={deleting}
-                onClick={() => setEditing(true)}
-                aria-label="Sửa link"
+                icon={<Copy size={16} aria-hidden="true" />}
+                onClick={() => handleCopy(true)}
+                aria-label="Sao chép link"
               />
-              <Button
-                type="text"
-                danger
-                icon={<Trash2 size={16} aria-hidden="true" />}
-                loading={deleting}
-                disabled={editing}
-                onClick={handleDelete}
-                aria-label="Xóa"
-              />
+              <Dropdown
+                trigger={["click"]}
+                placement="bottomRight"
+                menu={{
+                  items: [
+                    {
+                      key: "edit",
+                      label: "Sửa",
+                      icon: <Pencil size={14} aria-hidden="true" />,
+                      onClick: () => setEditing(true),
+                    },
+                    { key: "tag-divider", type: "divider" },
+                    {
+                      key: "delete",
+                      label: "Xóa",
+                      danger: true,
+                      icon: <Trash2 size={14} aria-hidden="true" />,
+                      onClick: () => handleDelete(),
+                    },
+                  ],
+                }}
+              >
+                <Button
+                  type="text"
+                  size="medium"
+                  icon={<MoreHorizontal size={14} aria-hidden="true" />}
+                />
+              </Dropdown>
             </>
           ))}
       </Space>
       <Modal
-        title="Chia sẻ link"
+        title={link.description || "Chia sẻ link"}
         open={shareOpen}
         onCancel={() => setShareOpen(false)}
         footer={null}
         centered
-        width="min(512px, 100%)"
+        width={ModalSizes.middle}
       >
-        <div className="link-share-qr-modal">
-          <div className="link-share-qr">
-            <QRCode
-              value={link.url}
-              size={512}
-              bordered={false}
-              style={{ width: "100%", height: "100%", aspectRatio: "1 / 1" }}
-            />
-          </div>
-          <a
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="link-share-qr-url"
-            title={link.url}
-            style={{
-              display: "block",
-              width: "100%",
-              maxWidth: "100%",
-              minWidth: 0,
-              boxSizing: "border-box",
-              overflow: "hidden",
-              textAlign: "center",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {link.url}
-          </a>
-          <Button
-            icon={<Copy size={16} aria-hidden="true" />}
-            onClick={handleCopy}
-          >
-            Sao chép link
-          </Button>
-        </div>
+        <QRCode
+          value={link.url}
+          size={512}
+          bordered={false}
+          style={{ width: "100%", height: "100%", aspectRatio: "1 / 1" }}
+        />
       </Modal>
     </div>
   );

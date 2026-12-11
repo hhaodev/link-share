@@ -2,6 +2,7 @@ import { Alert, Button, Drawer, Space, Spin } from "antd";
 import { Bell } from "lucide-react";
 import TrackingTimeline from "../../packageTracker/TrackingTimeline";
 import TrackingNickname from "../../packageTracker/TrackingNickname";
+import { DrawerSizes } from "../../../contants";
 
 export default function TrackingDrawer({
   trackingNumber,
@@ -46,7 +47,7 @@ export default function TrackingDrawer({
       open={open}
       onClose={onClose}
       destroyOnHidden
-      size="min(100%, 760px)"
+      size={DrawerSizes.large}
       extra={
         <>
           {renameButton}

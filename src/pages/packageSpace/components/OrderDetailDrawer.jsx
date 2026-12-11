@@ -6,6 +6,7 @@ import {
   getAdditionalCosts,
   orderStatusColors,
 } from "../dashboardConfig";
+import { DrawerSizes } from "../../../contants";
 
 function formatAmount(value) {
   return value == null ? "—" : toVND(value);
@@ -35,7 +36,7 @@ export default function OrderDetailDrawer({
       title={"Chi tiết đơn hàng"}
       open={open}
       onClose={onClose}
-      size="min(100%, 520px)"
+      size={DrawerSizes.middle}
       destroyOnHidden
       footer={
         <Space style={{ display: "flex", justifyContent: "flex-end" }}>

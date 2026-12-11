@@ -2,13 +2,14 @@ import {
   Badge,
   Button,
   Card,
+  Dropdown,
   Empty,
   Input,
   Space,
   Spin,
   Typography,
 } from "antd";
-import { Check, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Check, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   addDoc,
   collection,
@@ -155,15 +156,6 @@ export default function Box({ box, onDelete, isDeleting }) {
       <Typography.Text strong style={{ fontSize: 14 }}>
         {box.name}
       </Typography.Text>
-      {canManageBox && (
-        <Button
-          type="text"
-          icon={<Pencil size={16} aria-hidden="true" />}
-          disabled={isDeleting}
-          onClick={() => setIsEditingName(true)}
-          aria-label="Đổi tên box"
-        />
-      )}
       <Badge
         count={links.length}
         color="var(--app-accent)"
@@ -183,13 +175,35 @@ export default function Box({ box, onDelete, isDeleting }) {
       title={titleNode}
       extra={
         canManageBox ? (
-          <Button
-            type="text"
-            danger
-            icon={<Trash2 size={16} aria-hidden="true" />}
-            loading={isDeleting}
-            onClick={() => onDelete(box.id)}
-          />
+          <Dropdown
+            trigger={["click"]}
+            placement="bottomRight"
+            menu={{
+              items: [
+                {
+                  key: "edit",
+                  label: "Sửa",
+                  icon: <Pencil size={14} aria-hidden="true" />,
+                  onClick: () => setIsEditingName(true),
+                },
+                { key: "tag-divider", type: "divider" },
+                {
+                  key: "delete",
+                  label: "Xóa",
+                  danger: true,
+                  icon: <Trash2 size={14} aria-hidden="true" />,
+                  onClick: () => onDelete(box.id),
+                },
+              ],
+            }}
+          >
+            <Button
+              type="text"
+              size="medium"
+              loading={isDeleting}
+              icon={<MoreHorizontal size={14} aria-hidden="true" />}
+            />
+          </Dropdown>
         ) : null
       }
     >

@@ -6,6 +6,7 @@ import {
   orderStatuses,
   paymentStatusOptions,
 } from "../dashboardConfig";
+import { DrawerSizes } from "../../../contants";
 
 export default function OrderFilterPanel({
   orders,
@@ -91,7 +92,11 @@ export default function OrderFilterPanel({
         title="Bộ lọc đơn hàng"
         open={open}
         onClose={() => setOpen(false)}
-        size="min(100%, 440px)"
+        size={DrawerSizes.middle}
+        closable={!false}
+        mask={{ closable: !false }}
+        keyboard={!false}
+        destroyOnHidden
         footer={
           <div className="package-order-filter-footer">
             <Button size="large" onClick={clearFilters}>

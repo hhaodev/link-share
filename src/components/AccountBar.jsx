@@ -24,6 +24,7 @@ import {
 } from "../firebase/notification";
 import { useLocalState } from "../hooks/useLocalState";
 import LoginScreen from "./LoginScreen";
+import { ModalSizes } from "../contants";
 
 const AccountBar = forwardRef(function AccountBar(props, ref) {
   const {
@@ -247,7 +248,7 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
         footer={null}
         onCancel={dismissNotificationPrompt}
         centered
-        width={300}
+        width={ModalSizes.small}
       >
         <Typography.Paragraph>
           Cho phép Space Tool gửi thông báo cho bạn?
@@ -276,7 +277,7 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
         onCancel={() => setSettingsOpen(false)}
         destroyOnHidden
         centered
-        width={300}
+        width={ModalSizes.small}
       >
         <Space vertical style={{ width: "100%", padding: "16px 0px" }}>
           <div>
@@ -373,9 +374,9 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
         open={loginModalOpen}
         footer={null}
         onCancel={() => setLoginModalOpen(false)}
-        destroy
+        destroyOnHidden
         centered
-        width={300}
+        width={ModalSizes.small}
       >
         <LoginScreen
           onSuccess={() => {

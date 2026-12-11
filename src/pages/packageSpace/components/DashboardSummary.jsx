@@ -54,6 +54,14 @@ export default function DashboardSummary({ values, userId }) {
     }
   }, [preferencesLoaded, storageKey, visibleKeys]);
 
+  const toggleSelectAll = () => {
+    if (visibleKeys.length === summaryCards.length) {
+      setVisibleKeys([]);
+    } else {
+      setVisibleKeys(summaryCards.map(({ key }) => key));
+    }
+  };
+
   return (
     <div className="package-summary-section">
       <div className="package-summary-heading">
@@ -70,9 +78,11 @@ export default function DashboardSummary({ values, userId }) {
                 <Button
                   type="link"
                   size="small"
-                  onClick={() => setVisibleKeys(getDefaultVisibleKeys())}
+                  onClick={() => toggleSelectAll()}
                 >
-                  Hiện tất cả
+                  {getDefaultVisibleKeys()?.length === visibleKeys.length
+                    ? "Bỏ chọn tất cả"
+                    : "Chọn tất cả"}
                 </Button>
               </div>
               <Checkbox.Group

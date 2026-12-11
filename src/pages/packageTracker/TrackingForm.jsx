@@ -1,5 +1,5 @@
-import { Button, Input, Modal, Space, Typography } from "antd";
-import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { Button, Input, Space } from "antd";
+import { forwardRef, useImperativeHandle, useState } from "react";
 import useAntMessage from "../../hooks/useAntMessage";
 
 function findTrackingNumber(text) {
@@ -12,9 +12,7 @@ const TrackingForm = forwardRef(function TrackingForm(
 ) {
   const message = useAntMessage();
   const [input, setInput] = useState("");
-  const [clipboardTrackingNumber, setClipboardTrackingNumber] = useState("");
   const [readingClipboard, setReadingClipboard] = useState(false);
-  const lastAutoDetectedRef = useRef("");
 
   useImperativeHandle(
     ref,
@@ -47,9 +45,8 @@ const TrackingForm = forwardRef(function TrackingForm(
         message.info("Không tìm thấy mã SPX trong clipboard.");
         return;
       }
-
-      lastAutoDetectedRef.current = trackingNumber;
-      setClipboardTrackingNumber(trackingNumber);
+      setInput(trackingNumber);
+      onSearch(trackingNumber);
     } finally {
       setReadingClipboard(false);
     }
@@ -62,7 +59,6 @@ const TrackingForm = forwardRef(function TrackingForm(
     if (!trackingNumber) return;
 
     event.preventDefault();
-    lastAutoDetectedRef.current = trackingNumber;
     setInput(trackingNumber);
   }
 
@@ -70,13 +66,6 @@ const TrackingForm = forwardRef(function TrackingForm(
     const tn = input.trim();
     if (!tn) return;
     onSearch(tn);
-  }
-
-  function handleClipboardSearch() {
-    const trackingNumber = clipboardTrackingNumber;
-    setInput(trackingNumber);
-    setClipboardTrackingNumber("");
-    onSearch(trackingNumber);
   }
 
   return (
@@ -114,27 +103,6 @@ const TrackingForm = forwardRef(function TrackingForm(
       >
         Dán từ clipboard
       </Button>
-      <Modal
-        centered
-        width={300}
-        title="Mã vận đơn trong clipboard"
-        open={Boolean(clipboardTrackingNumber)}
-        onCancel={() => setClipboardTrackingNumber("")}
-        footer={[
-          <Button key="dismiss" onClick={() => setClipboardTrackingNumber("")}>
-            Để sau
-          </Button>,
-          <Button key="search" type="primary" onClick={handleClipboardSearch}>
-            Tra cứu ngay
-          </Button>,
-        ]}
-      >
-        <Typography.Text>
-          Tìm thấy mã{" "}
-          <Typography.Text strong>{clipboardTrackingNumber}</Typography.Text>.
-          Tra cứu ngay?
-        </Typography.Text>
-      </Modal>
     </>
   );
 });

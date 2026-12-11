@@ -29,6 +29,7 @@ import useAntMessage from "../../../hooks/useAntMessage";
 import useUserCollection from "../../../hooks/useUserCollection";
 import { toVND } from "../../../utils/helpers";
 import { formatCurrencyInput, parseCurrencyInput } from "../dashboardConfig";
+import { DrawerSizes } from "../../../contants";
 
 const debtDirections = [
   { label: "Người khác nợ tôi", value: "receivable" },
@@ -271,7 +272,7 @@ export default function DebtManagerDrawer({ userId, open, balance, onClose }) {
         title="Ví & quản lý nợ"
         open={open}
         onClose={onClose}
-        size="min(100%, 900px)"
+        size={DrawerSizes.extra}
         destroyOnHidden
         extra={
           <Button size="large" type="primary" onClick={openCreateForm}>
@@ -323,7 +324,7 @@ export default function DebtManagerDrawer({ userId, open, balance, onClose }) {
         keyboard={!saving}
         mask={{ closable: !saving }}
         destroyOnHidden
-        size="min(100%, 500px)"
+        size={DrawerSizes.middle}
         footer={
           <div className="package-order-drawer-footer">
             <Button size="large" onClick={closeForm} disabled={saving}>

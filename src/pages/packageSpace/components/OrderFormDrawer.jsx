@@ -18,6 +18,7 @@ import {
   paymentStatusOptions,
 } from "../dashboardConfig";
 import dayjs from "dayjs";
+import { DrawerSizes } from "../../../contants";
 
 const suggestionFields = [
   "product",
@@ -141,7 +142,7 @@ export default function OrderFormDrawer({
       title={editingOrder ? "Chỉnh sửa đơn hàng" : "Thêm đơn hàng"}
       open={open}
       onClose={onClose}
-      size="min(100%, 760px)"
+      size={DrawerSizes.large}
       closable={!saving}
       mask={{
         closable: !saving,

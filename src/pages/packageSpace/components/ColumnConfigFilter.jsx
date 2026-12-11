@@ -4,6 +4,13 @@ import { Columns3 } from "lucide-react";
 export default function ColumnConfigFilter({ columns, visibleKeys, onChange }) {
   const allKeys = columns?.map(({ key }) => key);
   const disabledKey = ["product", "actions"];
+  const toggleSelectAll = () => {
+    if (visibleKeys.length === allKeys.length) {
+      onChange(disabledKey);
+    } else {
+      onChange(allKeys);
+    }
+  };
   return (
     <Popover
       trigger="click"
@@ -12,18 +19,22 @@ export default function ColumnConfigFilter({ columns, visibleKeys, onChange }) {
         <div className="package-column-config">
           <div className="package-order-filter-heading">
             <Typography.Text strong>Hiển thị cột</Typography.Text>
-            <Button type="link" size="small" onClick={() => onChange(allKeys)}>
-              Hiện tất cả
+            <Button type="link" size="small" onClick={toggleSelectAll}>
+              {allKeys?.length === visibleKeys.length
+                ? "Bỏ chọn tất cả"
+                : "Chọn tất cả"}
             </Button>
           </div>
           <Checkbox.Group
             className="package-column-config-options"
             value={visibleKeys}
-            options={columns?.map(({ key, title }) => ({
-              label: title,
-              value: key,
-              disabled: disabledKey.includes(key),
-            }))}
+            options={columns
+              .filter((col) => col.key !== "actions")
+              ?.map(({ key, title }) => ({
+                label: title,
+                value: key,
+                disabled: disabledKey.includes(key),
+              }))}
             onChange={onChange}
           />
         </div>

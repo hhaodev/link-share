@@ -15,6 +15,7 @@ import {
   customFilterOperators,
   customOrderFilterFields,
 } from "../customOrderFilters";
+import { DrawerSizes } from "../../../contants";
 
 function createRule() {
   return {
@@ -74,7 +75,7 @@ export default function CustomOrderFilterDrawer({
       title={filter ? "Sửa tag lọc đơn hàng" : "Tạo tag lọc đơn hàng"}
       open={open}
       onClose={onCancel}
-      size="min(100%, 500px)"
+      size={DrawerSizes.middle}
       closable={!saving}
       mask={{ closable: !saving }}
       keyboard={!saving}

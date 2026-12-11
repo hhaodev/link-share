@@ -18,7 +18,7 @@ import {
   MoreHorizontal,
   Pencil,
   Plus,
-  Share2,
+  Sheet,
   Trash2,
   Upload,
   X,
@@ -43,12 +43,12 @@ import OrderFilterPanel from "./OrderFilterPanel";
 function OrderActions({ order, onEdit, onShare, onDelete }) {
   return (
     <div style={{ display: "flex", gap: "8px", flexDirection: "column" }}>
-      <Button
+      {/* <Button
         type="text"
         icon={<Pencil size={18} aria-hidden="true" />}
         aria-label={`Thao tác đơn ${order.trackingNumber}`}
         onClick={() => onEdit(order)}
-      />
+      /> */}
       <Dropdown
         trigger={["click"]}
         placement="bottomRight"
@@ -60,12 +60,12 @@ function OrderActions({ order, onEdit, onShare, onDelete }) {
               icon: <Pencil size={15} aria-hidden="true" />,
               onClick: () => onEdit(order),
             },
-            {
-              key: "share",
-              label: "Chia sẻ",
-              icon: <Share2 size={15} aria-hidden="true" />,
-              onClick: () => onShare(order),
-            },
+            // {
+            //   key: "share",
+            //   label: "Chia sẻ",
+            //   icon: <Share2 size={15} aria-hidden="true" />,
+            //   onClick: () => onShare(order),
+            // },
             { key: "actions-divider", type: "divider" },
             {
               key: "delete",
@@ -678,10 +678,10 @@ export default function OrderList({
     },
     ...orderColumns.slice(1),
     {
-      title: "Thao tác",
       key: "actions",
-      width: 88,
+      width: 30,
       align: "center",
+      fixed: "right",
       render: (_, order) => (
         <OrderActions
           order={order}
@@ -741,9 +741,11 @@ export default function OrderList({
               ],
             }}
           >
-            <Button size="large" title="Nhập hoặc xuất Excel">
-              Excel
-            </Button>
+            <Button
+              icon={<Sheet size={16} aria-hidden="true" />}
+              size="large"
+              title="Nhập hoặc xuất Excel"
+            />
           </Dropdown>
           <ColumnConfigFilter
             columns={tableColumns?.map(({ key, title }) => ({ key, title }))}
@@ -807,7 +809,7 @@ export default function OrderList({
                   items: [
                     {
                       key: "edit",
-                      label: "Sửa tag",
+                      label: "Chỉnh sửa",
                       icon: <Pencil size={14} aria-hidden="true" />,
                       onClick: () => openCustomFilterDrawer(tag),
                     },
