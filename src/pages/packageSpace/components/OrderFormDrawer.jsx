@@ -10,7 +10,7 @@ import {
   Typography,
 } from "antd";
 import { Plus, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef } from "react";
 import {
   formatCurrencyInput,
   parseCurrencyInput,
@@ -19,7 +19,13 @@ import {
 } from "../dashboardConfig";
 import dayjs from "dayjs";
 
-const suggestionFields = ["product", "distributor", "recipient", "phone"];
+const suggestionFields = [
+  "product",
+  "distributor",
+  "recipient",
+  "phone",
+  "receivedAddress",
+];
 
 function getSuggestionOptions(orders) {
   return Object.fromEntries(
@@ -37,14 +43,21 @@ function getSuggestionOptions(orders) {
   );
 }
 
-function SuggestedInput({ options, value, onChange, ...inputProps }) {
-  const [focused, setFocused] = useState(false);
-
+function SuggestedInput({
+  options,
+  value,
+  onChange,
+  onValueChange,
+  ...inputProps
+}) {
   return (
     <AutoComplete
       options={options}
       value={value}
-      onChange={onChange}
+      onChange={(nextValue) => {
+        onChange?.(nextValue);
+        onValueChange?.(nextValue);
+      }}
       showSearch={{
         filterOption: (inputValue, option) => {
           return option?.value
@@ -88,6 +101,40 @@ export default function OrderFormDrawer({
   onSave,
 }) {
   const suggestions = useMemo(() => getSuggestionOptions(orders), [orders]);
+  const phoneByRecipient = useMemo(() => {
+    const phones = new Map();
+    orders.forEach((order) => {
+      const recipient = String(order?.recipient ?? "")
+        .trim()
+        .toLocaleLowerCase();
+      const phone = String(order?.phone ?? "").trim();
+      if (recipient && phone && !phones.has(recipient)) {
+        phones.set(recipient, phone);
+      }
+    });
+    return phones;
+  }, [orders]);
+  const autoFilledPhone = useRef("");
+
+  function handleRecipientChange(value) {
+    const recipient = String(value ?? "")
+      .trim()
+      .toLocaleLowerCase();
+    const matchingPhone = phoneByRecipient.get(recipient);
+    if (matchingPhone) {
+      form.setFieldValue("phone", matchingPhone);
+      autoFilledPhone.current = matchingPhone;
+      return;
+    }
+
+    if (
+      autoFilledPhone.current &&
+      form.getFieldValue("phone") === autoFilledPhone.current
+    ) {
+      form.setFieldValue("phone", "");
+    }
+    autoFilledPhone.current = "";
+  }
 
   return (
     <Drawer
@@ -242,6 +289,7 @@ export default function OrderFormDrawer({
           <Form.Item label="Người nhận" name="recipient">
             <SuggestedInput
               options={suggestions.recipient}
+              onValueChange={handleRecipientChange}
               placeholder="Tên người nhận"
               maxLength={120}
               size="large"
@@ -261,7 +309,11 @@ export default function OrderFormDrawer({
             label="Địa chỉ nhận hàng"
             name="receivedAddress"
           >
-            <Input placeholder="Địa chỉ nhận hàng" size="large" />
+            <SuggestedInput
+              options={suggestions.receivedAddress}
+              placeholder="Địa chỉ nhận hàng"
+              size="large"
+            />
           </Form.Item>
           <Form.Item label="Ngày đặt hàng" name="orderDate">
             <DatePicker
