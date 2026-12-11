@@ -138,6 +138,7 @@ export default function ImportOrdersModal({ open, saving, onClose, onImport }) {
             setFileName("");
             setFileError("");
           }}
+          size="large"
           placeholder="Sản phẩm, Nhà phân phối, Giá nhập, Giá bán..."
           aria-label="Dữ liệu đơn hàng sao chép từ Excel"
           disabled={saving}

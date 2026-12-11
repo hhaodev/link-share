@@ -109,7 +109,7 @@ export const orderStatusOptions = orderStatuses
   .map((status) => ({ label: status, value: status }));
 
 export const orderStatusColors = {
-  "Đang chuẩn bị": "#c2410c",
+  "Đang chuẩn bị": "#cf5300",
   "Đang chuẩn bị (đã thanh toán)": "#a16207",
   "Đang vận chuyển": "#1d4ed8",
   "Đang vận chuyển (đã thanh toán)": "#008c91",

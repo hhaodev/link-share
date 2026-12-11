@@ -1,4 +1,5 @@
 import {
+  AutoComplete,
   Button,
   DatePicker,
   Drawer,
@@ -9,12 +10,53 @@ import {
   Typography,
 } from "antd";
 import { Plus, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
 import {
   formatCurrencyInput,
   parseCurrencyInput,
   orderStatusOptions,
   paymentStatusOptions,
 } from "../dashboardConfig";
+import dayjs from "dayjs";
+
+const suggestionFields = ["product", "distributor", "recipient", "phone"];
+
+function getSuggestionOptions(orders) {
+  return Object.fromEntries(
+    suggestionFields.map((field) => {
+      const values = new Map();
+      orders.forEach((order) => {
+        const value = String(order?.[field] ?? "").trim();
+        const key = value.toLocaleLowerCase();
+        if (value && !values.has(key)) {
+          values.set(key, value);
+        }
+      });
+      return [field, [...values.values()].map((value) => ({ value }))];
+    }),
+  );
+}
+
+function SuggestedInput({ options, value, onChange, ...inputProps }) {
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <AutoComplete
+      options={options}
+      value={value}
+      onChange={onChange}
+      showSearch={{
+        filterOption: (inputValue, option) => {
+          return option?.value
+            .toLocaleLowerCase()
+            .includes(inputValue.toLocaleLowerCase());
+        },
+      }}
+    >
+      <Input {...inputProps} />
+    </AutoComplete>
+  );
+}
 
 function CostOperatorToggle({ value = "+", onChange, index }) {
   const isSubtraction = value === "-";
@@ -40,10 +82,13 @@ export default function OrderFormDrawer({
   form,
   open,
   editingOrder,
+  orders = [],
   saving,
   onClose,
   onSave,
 }) {
+  const suggestions = useMemo(() => getSuggestionOptions(orders), [orders]);
+
   return (
     <Drawer
       title={editingOrder ? "Chỉnh sửa đơn hàng" : "Thêm đơn hàng"}
@@ -80,6 +125,7 @@ export default function OrderFormDrawer({
           orderStatus: "Đang chuẩn bị",
           paymentStatus: "Chưa thu tiền",
           otherFees: [],
+          orderDate: dayjs(),
         }}
       >
         <div className="package-order-form-grid">
@@ -94,14 +140,24 @@ export default function OrderFormDrawer({
             label="Sản phẩm"
             name="product"
           >
-            <Input placeholder="Sản phẩm" maxLength={200} size="large" />
+            <SuggestedInput
+              options={suggestions.product}
+              placeholder="Sản phẩm"
+              maxLength={200}
+              size="large"
+            />
           </Form.Item>
           <Form.Item
             // className="package-order-form-wide"
             label="Nhà phân phối"
             name="distributor"
           >
-            <Input placeholder="Nhà phân phối" maxLength={100} size="large" />
+            <SuggestedInput
+              options={suggestions.distributor}
+              placeholder="Nhà phân phối"
+              maxLength={100}
+              size="large"
+            />
           </Form.Item>
           <Form.Item label="Trạng thái đơn hàng" name="orderStatus">
             <Select options={orderStatusOptions} size="large" />
@@ -184,14 +240,20 @@ export default function OrderFormDrawer({
             </Form.List>
           </div>
           <Form.Item label="Người nhận" name="recipient">
-            <Input placeholder="Tên người nhận" maxLength={120} size="large" />
+            <SuggestedInput
+              options={suggestions.recipient}
+              placeholder="Tên người nhận"
+              maxLength={120}
+              size="large"
+            />
           </Form.Item>
           <Form.Item label="Số điện thoại" name="phone">
-            <Input
+            <SuggestedInput
+              options={suggestions.phone}
               placeholder="Số điện thoại người nhận"
               maxLength={30}
               size="large"
-              type="number"
+              type="tel"
             />
           </Form.Item>
           <Form.Item

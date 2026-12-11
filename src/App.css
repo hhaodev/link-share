@@ -765,6 +765,10 @@
   font-size: 12px;
 }
 
+.package-orders-table .ant-table-tbody .ant-table-selection-column .ant-checkbox {
+  transform: scale(1.25);
+}
+
 .package-orders-table .ant-table-cell-fix-right {
   background: var(--app-surface-card);
 }

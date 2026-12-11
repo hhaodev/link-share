@@ -4,7 +4,6 @@ import {
   Dropdown,
   Empty,
   Input,
-  Popconfirm,
   Spin,
   Space,
   Table,
@@ -35,6 +34,7 @@ import {
 import { buildOrdersXlsx, mapOrdersForExport } from "../exportOrdersXlsx";
 import ColumnConfigFilter from "./ColumnConfigFilter";
 import CustomOrderFilterModal from "./CustomOrderFilterModal";
+import DeleteOrderModal from "./DeleteOrderModal";
 import OrderDetailDrawer from "./OrderDetailDrawer";
 import OrderFilterPanel from "./OrderFilterPanel";
 
@@ -404,6 +404,7 @@ export default function OrderList({
       .match(/\bSPX[A-Z0-9]{8,}\b/i)?.[0]
       .toUpperCase() || "";
   const [selectedOrderIds, setSelectedOrderIds] = useState([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [customFilterTags, setCustomFilterTags] = useState([]);
   const [customFilterTagsLoading, setCustomFilterTagsLoading] = useState(true);
   const [customFilterTagsLoadError, setCustomFilterTagsLoadError] =
@@ -496,9 +497,9 @@ export default function OrderList({
       return;
     }
 
-    if (/^(?=.*[A-Z])(?=.*\d)[A-Z0-9]{8}$/i.test(trackingNumber)) {
+    if (/^[A-Z0-9]{8}$/i.test(trackingNumber)) {
       const url = new URL("https://donhang.ghn.vn/");
-      url.searchParams.set("order_code", trackingNumber);
+      url.searchParams.set("order_code", trackingNumber.toUpperCase());
       const phoneLastFour = String(order.phone || "")
         .replace(/\D/g, "")
         .slice(-4);
@@ -599,6 +600,14 @@ export default function OrderList({
     }
   }
 
+  async function confirmDeleteSelectedOrders() {
+    const deleted = await onDeleteSelected(selectedOrderIds);
+    if (deleted) {
+      setSelectedOrderIds([]);
+      setBulkDeleteOpen(false);
+    }
+  }
+
   const tableColumns = [
     {
       ...orderColumns[0],
@@ -644,30 +653,16 @@ export default function OrderList({
         />
         <Space.Compact>
           {selectedOrderIds.length > 0 && (
-            <Popconfirm
-              title={`Xóa ${selectedOrderIds.length} đơn hàng đã chọn?`}
-              description="Thao tác này không thể hoàn tác."
-              okText="Xóa"
-              cancelText="Hủy"
-              okButtonProps={{
-                danger: true,
-                loading: deletingSelectedOrders,
-              }}
-              onConfirm={async () => {
-                const deleted = await onDeleteSelected(selectedOrderIds);
-                if (deleted) setSelectedOrderIds([]);
-              }}
+            <Button
+              type="primary"
+              danger
+              size="large"
+              icon={<Trash2 size={16} aria-hidden="true" />}
+              loading={deletingSelectedOrders}
+              onClick={() => setBulkDeleteOpen(true)}
             >
-              <Button
-                type="primary"
-                danger
-                size="large"
-                icon={<Trash2 size={16} aria-hidden="true" />}
-                loading={deletingSelectedOrders}
-              >
-                ({selectedOrderIds.length})
-              </Button>
-            </Popconfirm>
+              ({selectedOrderIds.length})
+            </Button>
           )}
           <Dropdown
             trigger={["click"]}
@@ -714,6 +709,12 @@ export default function OrderList({
           />
         </Space.Compact>
       </div>
+      <DeleteOrderModal
+        selectedCount={bulkDeleteOpen ? selectedOrderIds.length : 0}
+        deleting={deletingSelectedOrders}
+        onCancel={() => !deletingSelectedOrders && setBulkDeleteOpen(false)}
+        onConfirm={confirmDeleteSelectedOrders}
+      />
 
       <div
         className="package-order-filter-tags"
@@ -726,9 +727,6 @@ export default function OrderList({
       >
         <Space wrap>
           <Typography.Text strong>Tag:</Typography.Text>
-          {(customFilterTagsLoading || savingCustomFilterState) && (
-            <Spin size="small" />
-          )}
           {customFilterTags.map((tag) => (
             <Space.Compact key={tag.id} size={0}>
               <Tag.CheckableTag
@@ -771,6 +769,9 @@ export default function OrderList({
           >
             Tạo tag
           </Button>
+          {(customFilterTagsLoading || savingCustomFilterState) && (
+            <Spin size="small" />
+          )}
         </Space>
       </div>
 
@@ -839,8 +840,9 @@ export default function OrderList({
         onToggleWatchlist={onToggleWatchlist}
         isWatching={watchlistItems.some(
           (item) =>
-            String(item.trackingNumber || "").trim().toUpperCase() ===
-            viewingSpxTrackingNumber,
+            String(item.trackingNumber || "")
+              .trim()
+              .toUpperCase() === viewingSpxTrackingNumber,
         )}
         updatingWatchlist={
           updatingWatchlistTrackingNumber === viewingSpxTrackingNumber

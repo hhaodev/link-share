@@ -2,14 +2,17 @@ import { Modal, Typography } from "antd";
 
 export default function DeleteOrderModal({
   order,
+  selectedCount = 0,
   deleting,
   onCancel,
   onConfirm,
 }) {
+  const isBulkDelete = selectedCount > 0;
+
   return (
     <Modal
-      title="Xóa đơn hàng"
-      open={Boolean(order)}
+      title={isBulkDelete ? "Xóa đơn hàng đã chọn" : "Xóa đơn hàng"}
+      open={Boolean(order) || isBulkDelete}
       onCancel={onCancel}
       onOk={onConfirm}
       okText="Xóa"
@@ -24,11 +27,18 @@ export default function DeleteOrderModal({
       centered
       width={300}
     >
-      <Typography.Paragraph>
-        Xóa đơn hàng{" "}
-        <Typography.Text strong>{order?.trackingNumber}</Typography.Text>. Thao
-        tác này không thể hoàn tác.
-      </Typography.Paragraph>
+      {isBulkDelete ? (
+        <Typography.Paragraph>
+          Xóa <Typography.Text strong>{selectedCount} đơn hàng</Typography.Text>{" "}
+          đã chọn? Thao tác này không thể hoàn tác.
+        </Typography.Paragraph>
+      ) : (
+        <Typography.Paragraph>
+          Xóa đơn hàng{" "}
+          <Typography.Text strong>{order?.trackingNumber}</Typography.Text>.
+          Thao tác này không thể hoàn tác.
+        </Typography.Paragraph>
+      )}
     </Modal>
   );
 }

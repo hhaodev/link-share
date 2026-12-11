@@ -129,6 +129,10 @@ export default function DashBoard() {
     () =>
       filteredOrders.reduce(
         (totals, order) => {
+          if (order.orderStatus === "Đã hủy") {
+            return totals;
+          }
+
           const cost = Number(order.cost) || 0;
           const sale = Number(order.salePrice) || 0;
           const isCollected = order.paymentStatus === "Đã thu tiền";
@@ -547,6 +551,7 @@ export default function DashBoard() {
         form={form}
         open={addOrderOpen}
         editingOrder={editingOrder}
+        orders={orders}
         saving={savingOrder}
         onClose={closeAddOrderModal}
         onSave={handleSaveOrder}
