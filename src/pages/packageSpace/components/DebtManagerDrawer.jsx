@@ -308,7 +308,7 @@ export default function DebtManagerDrawer({ userId, open, balance, onClose }) {
           dataSource={debts}
           loading={loading}
           scroll={{ x: "max-content" }}
-          pagination={false}
+          pagination={debts.length > 10 ? { pageSize: 10 } : false}
           tableLayout="auto"
           locale={{
             emptyText: "Chưa có khoản nợ nào",

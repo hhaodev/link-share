@@ -546,7 +546,9 @@ export default function OrderList({
         tag.id === editingTagId ? { ...tag, ...filter } : tag,
       );
       if (!customFilterTags.some(({ id }) => id === editingTagId)) return;
-      if (!(await persistCustomFilterState(nextTags, activeCustomFilterTagId))) {
+      if (
+        !(await persistCustomFilterState(nextTags, activeCustomFilterTagId))
+      ) {
         return;
       }
       setCustomFilterTags(nextTags);
@@ -699,7 +701,7 @@ export default function OrderList({
       <div className="package-orders-toolbar">
         <Input
           allowClear
-          placeholder="Tìm mã vận đơn / sản phẩm / nhà phân phối / người nhận / SĐT"
+          placeholder="Tìm mã đơn hàng, mã vận đơn, sản phẩm, nhà phân phối, người nhận, SĐT, địa chỉ."
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           aria-label="Tìm kiếm đơn hàng"
@@ -887,7 +889,7 @@ export default function OrderList({
           columns={visibleColumns}
           dataSource={filteredOrders}
           loading={loading}
-          pagination={false}
+          pagination={filteredOrders.length > 10 ? { pageSize: 10 } : false}
           scroll={{ x: "max-content" }}
           tableLayout="auto"
           onRow={(order) => ({

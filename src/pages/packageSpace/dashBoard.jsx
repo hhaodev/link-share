@@ -91,11 +91,13 @@ export default function DashBoard() {
       const matchesSearch =
         !query ||
         [
+          order.orderNumber,
           order.trackingNumber,
           order.product,
           order.recipient,
           order.phone,
           order.distributor,
+          order.receivedAddress
         ]
           .filter(Boolean)
           .some((value) => String(value).toLocaleLowerCase().includes(query));
