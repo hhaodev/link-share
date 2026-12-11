@@ -11,6 +11,8 @@ import {
   Typography,
 } from "antd";
 import {
+  ArrowDown,
+  ArrowUp,
   Copy,
   Download,
   MoreHorizontal,
@@ -33,7 +35,7 @@ import {
 } from "../dashboardConfig";
 import { buildOrdersXlsx, mapOrdersForExport } from "../exportOrdersXlsx";
 import ColumnConfigFilter from "./ColumnConfigFilter";
-import CustomOrderFilterModal from "./CustomOrderFilterModal";
+import CustomOrderFilterDrawer from "./CustomOrderFilterDrawer";
 import DeleteOrderModal from "./DeleteOrderModal";
 import OrderDetailDrawer from "./OrderDetailDrawer";
 import OrderFilterPanel from "./OrderFilterPanel";
@@ -411,7 +413,8 @@ export default function OrderList({
     useState(false);
   const [activeCustomFilterTagId, setActiveCustomFilterTagId] = useState(null);
   const [savingCustomFilterState, setSavingCustomFilterState] = useState(false);
-  const [createCustomFilterOpen, setCreateCustomFilterOpen] = useState(false);
+  const [customFilterDrawerOpen, setCustomFilterDrawerOpen] = useState(false);
+  const [editingCustomFilterTag, setEditingCustomFilterTag] = useState(null);
 
   useLayoutEffect(() => {
     setVisibleColumnKeys(readVisibleColumnKeys(storageKey));
@@ -537,7 +540,25 @@ export default function OrderList({
     }
   }
 
-  async function saveCustomFilterTag(filter) {
+  async function saveCustomFilterTag(filter, editingTagId) {
+    if (editingTagId) {
+      const nextTags = customFilterTags.map((tag) =>
+        tag.id === editingTagId ? { ...tag, ...filter } : tag,
+      );
+      if (!customFilterTags.some(({ id }) => id === editingTagId)) return;
+      if (!(await persistCustomFilterState(nextTags, activeCustomFilterTagId))) {
+        return;
+      }
+      setCustomFilterTags(nextTags);
+      if (activeCustomFilterTagId === editingTagId) {
+        onCustomOrderFilterChange({ logic: filter.logic, rules: filter.rules });
+      }
+      setCustomFilterDrawerOpen(false);
+      setEditingCustomFilterTag(null);
+      message.success(`Đã cập nhật tag "${filter.name}"`);
+      return;
+    }
+
     const tag = {
       ...filter,
       id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
@@ -549,7 +570,7 @@ export default function OrderList({
     setCustomFilterTags(nextTags);
     setActiveCustomFilterTagId(tag.id);
     onCustomOrderFilterChange({ logic: tag.logic, rules: tag.rules });
-    setCreateCustomFilterOpen(false);
+    setCustomFilterDrawerOpen(false);
     message.success(`Đã tạo tag "${tag.name}"`);
   }
 
@@ -579,6 +600,39 @@ export default function OrderList({
       setActiveCustomFilterTagId(null);
       onCustomOrderFilterChange(null);
     }
+  }
+
+  async function moveCustomFilterTag(tagId, offset) {
+    const currentIndex = customFilterTags.findIndex(({ id }) => id === tagId);
+    const targetIndex = currentIndex + offset;
+    if (
+      currentIndex < 0 ||
+      targetIndex < 0 ||
+      targetIndex >= customFilterTags.length
+    ) {
+      return;
+    }
+
+    const nextTags = [...customFilterTags];
+    [nextTags[currentIndex], nextTags[targetIndex]] = [
+      nextTags[targetIndex],
+      nextTags[currentIndex],
+    ];
+    if (!(await persistCustomFilterState(nextTags, activeCustomFilterTagId))) {
+      return;
+    }
+    setCustomFilterTags(nextTags);
+  }
+
+  function openCustomFilterDrawer(filter = null) {
+    setEditingCustomFilterTag(filter);
+    setCustomFilterDrawerOpen(true);
+  }
+
+  function closeCustomFilterDrawer() {
+    if (savingCustomFilterState) return;
+    setCustomFilterDrawerOpen(false);
+    setEditingCustomFilterTag(null);
   }
 
   function exportOrders() {
@@ -727,7 +781,7 @@ export default function OrderList({
       >
         <Space wrap>
           <Typography.Text strong>Tag:</Typography.Text>
-          {customFilterTags.map((tag) => (
+          {customFilterTags.map((tag, index) => (
             <Space.Compact key={tag.id} size={0}>
               <Tag.CheckableTag
                 size="medium"
@@ -742,19 +796,58 @@ export default function OrderList({
               >
                 {tag.name}
               </Tag.CheckableTag>
-              <Button
-                type="text"
-                danger
-                size="medium"
-                icon={<X size={14} aria-hidden="true" />}
-                aria-label={`Xóa tag ${tag.name}`}
-                disabled={
-                  customFilterTagsLoading ||
-                  savingCustomFilterState ||
-                  customFilterTagsLoadError
-                }
-                onClick={() => removeCustomFilterTag(tag)}
-              />
+              <Dropdown
+                trigger={["click"]}
+                placement="bottomRight"
+                menu={{
+                  items: [
+                    {
+                      key: "edit",
+                      label: "Sửa tag",
+                      icon: <Pencil size={14} aria-hidden="true" />,
+                      onClick: () => openCustomFilterDrawer(tag),
+                    },
+                    {
+                      key: "move-up",
+                      label: "Chuyển lên",
+                      icon: <ArrowUp size={14} aria-hidden="true" />,
+                      disabled: index === 0,
+                      onClick: () => moveCustomFilterTag(tag.id, -1),
+                    },
+                    {
+                      key: "move-down",
+                      label: "Chuyển xuống",
+                      icon: <ArrowDown size={14} aria-hidden="true" />,
+                      disabled: index === customFilterTags.length - 1,
+                      onClick: () => moveCustomFilterTag(tag.id, 1),
+                    },
+                    { key: "tag-divider", type: "divider" },
+                    {
+                      key: "delete",
+                      label: "Xóa tag",
+                      danger: true,
+                      icon: <X size={14} aria-hidden="true" />,
+                      onClick: () => removeCustomFilterTag(tag),
+                    },
+                  ],
+                  disabled:
+                    customFilterTagsLoading ||
+                    savingCustomFilterState ||
+                    customFilterTagsLoadError,
+                }}
+              >
+                <Button
+                  type="text"
+                  size="medium"
+                  icon={<MoreHorizontal size={14} aria-hidden="true" />}
+                  aria-label={`Tùy chọn tag ${tag.name}`}
+                  disabled={
+                    customFilterTagsLoading ||
+                    savingCustomFilterState ||
+                    customFilterTagsLoadError
+                  }
+                />
+              </Dropdown>
             </Space.Compact>
           ))}
           <Button
@@ -765,7 +858,7 @@ export default function OrderList({
               savingCustomFilterState ||
               customFilterTagsLoadError
             }
-            onClick={() => setCreateCustomFilterOpen(true)}
+            onClick={() => openCustomFilterDrawer()}
           >
             Tạo tag
           </Button>
@@ -849,10 +942,11 @@ export default function OrderList({
         }
         watchlistLoading={watchlistLoading}
       />
-      <CustomOrderFilterModal
-        open={createCustomFilterOpen}
+      <CustomOrderFilterDrawer
+        open={customFilterDrawerOpen}
+        filter={editingCustomFilterTag}
         saving={savingCustomFilterState}
-        onCancel={() => setCreateCustomFilterOpen(false)}
+        onCancel={closeCustomFilterDrawer}
         onSave={saveCustomFilterTag}
       />
     </section>

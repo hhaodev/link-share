@@ -1,9 +1,9 @@
 import {
   Button,
   DatePicker,
+  Drawer,
   Input,
   InputNumber,
-  Modal,
   Select,
   Space,
   Typography,
@@ -25,8 +25,9 @@ function createRule() {
   };
 }
 
-export default function CustomOrderFilterModal({
+export default function CustomOrderFilterDrawer({
   open,
+  filter,
   saving,
   onCancel,
   onSave,
@@ -37,10 +38,14 @@ export default function CustomOrderFilterModal({
 
   useEffect(() => {
     if (!open) return;
-    setName("");
-    setLogic("and");
-    setRules([createRule()]);
-  }, [open]);
+    setName(filter?.name ?? "");
+    setLogic(filter?.logic ?? "and");
+    setRules(
+      filter?.rules?.length
+        ? filter.rules.map((rule) => ({ ...rule }))
+        : [createRule()],
+    );
+  }, [filter, open]);
 
   function updateRule(ruleId, changes) {
     setRules((currentRules) =>
@@ -65,23 +70,39 @@ export default function CustomOrderFilterModal({
     rules.every((rule) => rule.value != null && rule.value !== "");
 
   return (
-    <Modal
-      title="Tạo tag lọc đơn hàng"
+    <Drawer
+      title={filter ? "Sửa tag lọc đơn hàng" : "Tạo tag lọc đơn hàng"}
       open={open}
-      onCancel={onCancel}
-      onOk={() => onSave({ name: name.trim(), logic, rules })}
-      confirmLoading={saving}
-      okText="Lưu tag"
-      cancelText="Hủy"
-      okButtonProps={{ disabled: !canSave || saving }}
-      cancelButtonProps={{ disabled: saving }}
+      onClose={onCancel}
+      size="min(100%, 500px)"
       closable={!saving}
+      mask={{ closable: !saving }}
+      keyboard={!saving}
       destroyOnHidden
+      footer={
+        <Space style={{ display: "flex", justifyContent: "flex-end" }}>
+          <Button size="large" onClick={onCancel} disabled={saving}>
+            Hủy
+          </Button>
+          <Button
+            type="primary"
+            size="large"
+            onClick={() =>
+              onSave({ name: name.trim(), logic, rules }, filter?.id)
+            }
+            loading={saving}
+            disabled={!canSave || saving}
+          >
+            {filter ? "Lưu thay đổi" : "Lưu tag"}
+          </Button>
+        </Space>
+      }
     >
       <Space direction="vertical" size="middle" style={{ width: "100%" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <Typography.Text strong>Tên tag</Typography.Text>
           <Input
+            style={{ width: "100%" }}
             autoFocus
             maxLength={40}
             placeholder="Ví dụ: Card đồ họa chưa bán"
@@ -111,10 +132,25 @@ export default function CustomOrderFilterModal({
           return (
             <div
               key={rule.id}
-              style={{ display: "flex", alignItems: "center", gap: 4 }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+                width: "100%",
+                border: "1px solid var(--app-border-subtle)",
+                borderRadius: 24,
+                padding: `16px ${rules.length > 1 ? "4px" : "16px"} 16px 16px`,
+              }}
             >
-              <Space.Compact style={{ width: "100%" }}>
+              <Space
+                vertical
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                }}
+              >
                 <Select
+                  style={{ width: "100%" }}
                   value={rule.field}
                   onChange={(fieldKey) => changeField(rule.id, fieldKey)}
                   options={customOrderFilterFields.map(({ key, label }) => ({
@@ -125,6 +161,7 @@ export default function CustomOrderFilterModal({
                   size="large"
                 />
                 <Select
+                  style={{ width: "100%" }}
                   value={rule.operator}
                   onChange={(operator) => updateRule(rule.id, { operator })}
                   options={operators}
@@ -133,6 +170,7 @@ export default function CustomOrderFilterModal({
                 />
                 {field.type === "month" ? (
                   <DatePicker
+                    style={{ width: "100%" }}
                     picker="month"
                     format="MM/YYYY"
                     value={rule.value ? dayjs(rule.value) : null}
@@ -147,6 +185,7 @@ export default function CustomOrderFilterModal({
                   />
                 ) : field.type === "select" ? (
                   <Select
+                    style={{ width: "100%" }}
                     value={rule.value || undefined}
                     onChange={(value) => updateRule(rule.id, { value })}
                     options={field.options}
@@ -156,6 +195,7 @@ export default function CustomOrderFilterModal({
                   />
                 ) : field.type === "number" ? (
                   <InputNumber
+                    style={{ width: "100%" }}
                     value={rule.value}
                     onChange={(value) => updateRule(rule.id, { value })}
                     min={0}
@@ -166,6 +206,7 @@ export default function CustomOrderFilterModal({
                   />
                 ) : (
                   <Input
+                    style={{ width: "100%" }}
                     value={rule.value}
                     onChange={(event) =>
                       updateRule(rule.id, { value: event.target.value })
@@ -175,20 +216,21 @@ export default function CustomOrderFilterModal({
                     size="large"
                   />
                 )}
-              </Space.Compact>
-              <Button
-                danger
-                type="text"
-                size="large"
-                icon={<Trash2 size={16} aria-hidden="true" />}
-                aria-label="Xóa điều kiện"
-                disabled={rules.length === 1}
-                onClick={() =>
-                  setRules((currentRules) =>
-                    currentRules.filter(({ id }) => id !== rule.id),
-                  )
-                }
-              />
+              </Space>
+              {rules?.length > 1 && (
+                <Button
+                  danger
+                  type="text"
+                  size="large"
+                  icon={<Trash2 size={16} aria-hidden="true" />}
+                  aria-label="Xóa điều kiện"
+                  onClick={() =>
+                    setRules((currentRules) =>
+                      currentRules.filter(({ id }) => id !== rule.id),
+                    )
+                  }
+                />
+              )}
             </div>
           );
         })}
@@ -202,6 +244,6 @@ export default function CustomOrderFilterModal({
           Thêm điều kiện
         </Button>
       </Space>
-    </Modal>
+    </Drawer>
   );
 }
