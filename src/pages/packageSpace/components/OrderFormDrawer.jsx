@@ -92,6 +92,18 @@ function CostOperatorToggle({ value = "+", onChange, index }) {
   );
 }
 
+function preventNonNumericInput(event) {
+  if (
+    event.key.length === 1 &&
+    !/\d/.test(event.key) &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey
+  ) {
+    event.preventDefault();
+  }
+}
+
 export default function OrderFormDrawer({
   form,
   open,
@@ -242,6 +254,8 @@ export default function OrderFormDrawer({
               formatter={formatCurrencyInput}
               parser={parseCurrencyInput}
               size="large"
+              inputMode="numeric"
+              onKeyDown={preventNonNumericInput}
             />
           </Form.Item>
           <Form.Item label="Giá thu" name="salePrice">
@@ -254,6 +268,8 @@ export default function OrderFormDrawer({
               formatter={formatCurrencyInput}
               parser={parseCurrencyInput}
               size="large"
+              inputMode="numeric"
+              onKeyDown={preventNonNumericInput}
             />
           </Form.Item>
           <div className="package-order-extra-cost-section package-order-form-wide">
@@ -283,6 +299,8 @@ export default function OrderFormDrawer({
                             parser={parseCurrencyInput}
                             size="large"
                             aria-label={`Số tiền chi phí ${index + 1}`}
+                            inputMode="numeric"
+                            onKeyDown={preventNonNumericInput}
                           />
                         </Form.Item>
                       </div>

@@ -128,7 +128,7 @@ export function formatCurrencyInput(value) {
 }
 
 export function parseCurrencyInput(value) {
-  return value?.replace(/\./g, "") ?? "";
+  return value?.replace(/\D/g, "") ?? "";
 }
 
 export function getAdditionalCosts(order) {
