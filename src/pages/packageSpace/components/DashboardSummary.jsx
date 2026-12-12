@@ -29,7 +29,12 @@ function readVisibleKeys(storageKey) {
   }
 }
 
-export default function DashboardSummary({ values, userId }) {
+export default function DashboardSummary({
+  values,
+  userId,
+  sharingControl,
+  selectPackageTable,
+}) {
   const message = useAntMessage();
   const storageKey = preferenceKey(userId);
   const [visibleKeys, setVisibleKeys] = useState(getDefaultVisibleKeys);
@@ -66,43 +71,47 @@ export default function DashboardSummary({ values, userId }) {
     <div className="package-summary-section">
       <div className="package-summary-heading">
         <span className="package-summary-heading-label">Tổng quan</span>
-        <Popover
-          trigger="click"
-          placement="bottomRight"
-          open={settingsOpen}
-          onOpenChange={setSettingsOpen}
-          content={
-            <div className="package-summary-settings-popover">
-              <div className="package-order-filter-heading">
-                <Typography.Text strong>Hiển thị thẻ</Typography.Text>
-                <Button
-                  type="link"
-                  size="small"
-                  onClick={() => toggleSelectAll()}
-                >
-                  {getDefaultVisibleKeys()?.length === visibleKeys.length
-                    ? "Bỏ chọn tất cả"
-                    : "Chọn tất cả"}
-                </Button>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          {selectPackageTable && <div>{selectPackageTable}</div>}
+          {sharingControl && <div>{sharingControl}</div>}
+          <Popover
+            trigger="click"
+            placement="bottomRight"
+            open={settingsOpen}
+            onOpenChange={setSettingsOpen}
+            content={
+              <div className="package-summary-settings-popover">
+                <div className="package-order-filter-heading">
+                  <Typography.Text strong>Hiển thị thẻ</Typography.Text>
+                  <Button
+                    type="link"
+                    size="small"
+                    onClick={() => toggleSelectAll()}
+                  >
+                    {getDefaultVisibleKeys()?.length === visibleKeys.length
+                      ? "Bỏ chọn tất cả"
+                      : "Chọn tất cả"}
+                  </Button>
+                </div>
+                <Checkbox.Group
+                  className="package-summary-settings"
+                  value={visibleKeys}
+                  options={summaryCards.map(({ key, label, detail }) => ({
+                    label: `${label}${detail ? ` (${detail})` : ""}`,
+                    value: key,
+                  }))}
+                  onChange={setVisibleKeys}
+                />
               </div>
-              <Checkbox.Group
-                className="package-summary-settings"
-                value={visibleKeys}
-                options={summaryCards.map(({ key, label, detail }) => ({
-                  label: `${label}${detail ? ` (${detail})` : ""}`,
-                  value: key,
-                }))}
-                onChange={setVisibleKeys}
-              />
-            </div>
-          }
-        >
-          <Button
-            className="tracker-settings-button"
-            icon={<Settings2 size={16} aria-hidden="true" />}
-            aria-label="Cấu hình thẻ tổng quan"
-          />
-        </Popover>
+            }
+          >
+            <Button
+              className="tracker-settings-button"
+              icon={<Settings2 size={16} aria-hidden="true" />}
+              aria-label="Cấu hình thẻ tổng quan"
+            />
+          </Popover>
+        </div>
       </div>
       <section className="package-summary" aria-label="Tổng quan đơn hàng">
         {summaryCards

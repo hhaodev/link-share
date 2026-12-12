@@ -1,4 +1,4 @@
-import { Form } from "antd";
+import { Alert, Button, Form, Modal, Select, Space, Tag } from "antd";
 import {
   addDoc,
   writeBatch,
@@ -10,12 +10,14 @@ import {
   updateDoc,
 } from "firebase/firestore";
 import dayjs from "dayjs";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import AccountBar from "../../components/AccountBar";
 import { useUser } from "../../contexts/UserContext";
 import { db } from "../../firebase";
 import useUserCollection from "../../hooks/useUserCollection";
 import useAntMessage from "../../hooks/useAntMessage";
+import { useQueryState } from "../../hooks/useQueryState";
+import useSharedPackageTables from "../../hooks/useSharedPackageTables";
 import { toVND } from "../../utils/helpers";
 import { fetchTracking } from "../../utils/spxApi";
 import DashboardSummary from "./components/DashboardSummary";
@@ -24,8 +26,10 @@ import OrderFormDrawer from "./components/OrderFormDrawer";
 import ImportOrdersModal from "./components/ImportOrdersModal";
 import OrderList from "./components/OrderList";
 import TrackingDrawer from "./components/TrackingDrawer";
+import PackageTableSharing from "./components/PackageTableSharing";
 import { calculateAdditionalCostAdjustment } from "./dashboardConfig";
 import { matchesCustomOrderFilter } from "./customOrderFilters";
+import { ModalSizes } from "../../contants";
 
 function isWithinDateRange(value, range) {
   if (!range?.[0] || !range?.[1]) {
@@ -49,11 +53,80 @@ function isWithinDateRange(value, range) {
 export default function DashBoard() {
   const message = useAntMessage();
   const user = useUser();
+  const [requestedOwnerId, setRequestedOwnerId] = useQueryState(
+    "packageOwner",
+    "",
+  );
+  const {
+    items: sharedTables,
+    revokedOwnerIds,
+    loading: sharedTablesLoading,
+    error: sharedTablesError,
+  } = useSharedPackageTables(user);
+  const requestedShare = sharedTables.find(
+    (share) => share.ownerUid === requestedOwnerId,
+  );
+  const requestedShareWasRevoked =
+    Boolean(requestedOwnerId) &&
+    requestedOwnerId !== user.uid &&
+    revokedOwnerIds.includes(requestedOwnerId) &&
+    !sharedTablesLoading &&
+    !sharedTablesError &&
+    !requestedShare;
+  const requestedOwnerIsPending =
+    Boolean(requestedOwnerId) &&
+    requestedOwnerId !== user.uid &&
+    (sharedTablesLoading ||
+      Boolean(sharedTablesError) ||
+      requestedShareWasRevoked);
+
+  useEffect(() => {
+    if (
+      !user?.uid ||
+      !user.email ||
+      !requestedOwnerId ||
+      requestedOwnerId === user.uid ||
+      sharedTablesLoading ||
+      sharedTablesError ||
+      requestedShare ||
+      requestedShareWasRevoked
+    ) {
+      return;
+    }
+
+    setRequestedOwnerId("");
+  }, [
+    requestedOwnerId,
+    requestedShare,
+    requestedShareWasRevoked,
+    setRequestedOwnerId,
+    sharedTablesError,
+    sharedTablesLoading,
+    user?.email,
+    user?.uid,
+  ]);
+
+  const activeOwnerId =
+    requestedOwnerId === user.uid
+      ? user.uid
+      : requestedShare?.ownerUid ||
+        (requestedOwnerIsPending ? requestedOwnerId : user.uid);
+  const readOnly = activeOwnerId !== user.uid;
+  const canSelectTables = sharedTables.length > 0 || readOnly;
+
+  function selectPackageTable(ownerId) {
+    if (ownerId === user.uid) {
+      setRequestedOwnerId("");
+      return;
+    }
+    setRequestedOwnerId(ownerId);
+  }
+
   const {
     items: orders,
     loading: ordersLoading,
     error: ordersError,
-  } = useUserCollection(user?.uid, "orders", "createdAt");
+  } = useUserCollection(activeOwnerId, "orders", "createdAt");
   const watchlist = useUserCollection(user?.uid, "watchlist", "updatedAt");
   const [selectedOrderStatuses, setSelectedOrderStatuses] = useState([]);
   const [selectedPaymentStatuses, setSelectedPaymentStatuses] = useState([]);
@@ -524,7 +597,79 @@ export default function DashBoard() {
   return (
     <div className="package-dashboard">
       <AccountBar />
-      <DashboardSummary values={summaryValues} userId={user?.uid} />
+      <Modal
+        title="Quyền xem đã bị thu hồi"
+        open={requestedShareWasRevoked}
+        closable={false}
+        maskClosable={false}
+        keyboard={false}
+        okCancel={false}
+        okText="OK"
+        onOk={() => {
+          setRequestedOwnerId("");
+        }}
+        width={ModalSizes.small}
+        centered
+        footer={[
+          <Button
+            key="ok"
+            type="primary"
+            onClick={() => {
+              setRequestedOwnerId("");
+            }}
+          >
+            OK
+          </Button>,
+        ]}
+      >
+        Bạn không còn quyền xem bảng này.
+      </Modal>
+
+      <DashboardSummary
+        values={summaryValues}
+        userId={user?.uid}
+        sharingControl={
+          !readOnly ? (
+            <PackageTableSharing
+              ownerId={user.uid}
+              ownerName={user.displayName}
+              ownerEmail={user.email}
+            />
+          ) : null
+        }
+        selectPackageTable={
+          canSelectTables && (
+            <Space
+              wrap
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+              }}
+            >
+              {!sharedTablesLoading &&
+                !sharedTablesError &&
+                sharedTables.length > 0 && (
+                  <Select
+                    aria-label="Chọn bảng đơn hàng"
+                    value={activeOwnerId}
+                    onChange={selectPackageTable}
+                    loading={sharedTablesLoading}
+                    options={[
+                      { label: "Dashboard của tôi", value: user.uid },
+                      ...sharedTables.map((share) => ({
+                        label: share.ownerName
+                          ? `Dashboard của ${share.ownerName}`
+                          : "Dashboard được chia sẻ",
+                        value: share.ownerUid,
+                      })),
+                    ]}
+                  />
+                )}
+              {readOnly && <Tag color="blue">Xem</Tag>}
+            </Space>
+          )
+        }
+      />
       <OrderList
         userId={user?.uid}
         orders={orders}
@@ -560,6 +705,7 @@ export default function DashBoard() {
         summaryValues={summaryValues}
         onDeleteSelected={handleDeleteSelectedOrders}
         deletingSelectedOrders={deletingSelectedOrders}
+        readOnly={readOnly}
       />
       <OrderFormDrawer
         form={form}

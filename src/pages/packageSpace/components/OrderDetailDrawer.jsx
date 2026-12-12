@@ -43,16 +43,18 @@ export default function OrderDetailDrawer({
           <Button size="large" onClick={onClose}>
             Đóng
           </Button>
-          <Button
-            size="large"
-            type="primary"
-            onClick={() => {
-              onClose();
-              onEdit(order);
-            }}
-          >
-            Chỉnh sửa
-          </Button>
+          {onEdit && (
+            <Button
+              size="large"
+              type="primary"
+              onClick={() => {
+                onClose();
+                onEdit(order);
+              }}
+            >
+              Chỉnh sửa
+            </Button>
+          )}
         </Space>
       }
     >

@@ -399,6 +399,7 @@ export default function OrderList({
   onDeleteSelected,
   deletingSelectedOrders,
   onCustomOrderFilterChange,
+  readOnly = false,
 }) {
   const message = useAntMessage();
   const storageKey = columnPreferenceKey(userId);
@@ -429,7 +430,7 @@ export default function OrderList({
   }, [storageKey]);
 
   useEffect(() => {
-    if (!userId) {
+    if (!userId || readOnly) {
       setCustomFilterTags([]);
       setCustomFilterTagsLoading(false);
       setCustomFilterTagsLoadError(false);
@@ -474,7 +475,7 @@ export default function OrderList({
       },
     );
     return unsubscribe;
-  }, [message, onCustomOrderFilterChange, userId]);
+  }, [message, onCustomOrderFilterChange, readOnly, userId]);
 
   useLayoutEffect(() => {
     if (loadedStorageKey !== storageKey) return;
@@ -702,7 +703,7 @@ export default function OrderList({
 
   const visibleColumns = tableColumns.filter(({ key }) =>
     visibleColumnKeys.includes(key),
-  );
+  ).filter(({ key }) => !readOnly || key !== "actions");
 
   return (
     <section className="package-orders" aria-label="Danh sách đơn hàng">
@@ -716,7 +717,7 @@ export default function OrderList({
           size="large"
         />
         <Space.Compact>
-          {selectedOrderIds.length > 0 && (
+          {!readOnly && selectedOrderIds.length > 0 && (
             <Button
               type="primary"
               danger
@@ -732,12 +733,16 @@ export default function OrderList({
             trigger={["click"]}
             menu={{
               items: [
-                {
-                  key: "import",
-                  label: "Nhập từ Excel",
-                  icon: <Upload size={16} aria-hidden="true" />,
-                  onClick: onImport,
-                },
+                ...(!readOnly
+                  ? [
+                      {
+                        key: "import",
+                        label: "Nhập từ Excel",
+                        icon: <Upload size={16} aria-hidden="true" />,
+                        onClick: onImport,
+                      },
+                    ]
+                  : []),
                 {
                   key: "export",
                   label: `Xuất toàn bộ dữ liệu (${orders.length})`,
@@ -768,22 +773,26 @@ export default function OrderList({
             saleDateRange={saleDateRange}
             onApply={onApplyFilters}
           />
-          <Button
-            type="primary"
-            size="large"
-            icon={<Plus size={16} aria-hidden="true" />}
-            onClick={onAdd}
-          />
+          {!readOnly && (
+            <Button
+              type="primary"
+              size="large"
+              icon={<Plus size={16} aria-hidden="true" />}
+              onClick={onAdd}
+            />
+          )}
         </Space.Compact>
       </div>
       <DeleteOrderModal
-        selectedCount={bulkDeleteOpen ? selectedOrderIds.length : 0}
+        selectedCount={
+          !readOnly && bulkDeleteOpen ? selectedOrderIds.length : 0
+        }
         deleting={deletingSelectedOrders}
         onCancel={() => !deletingSelectedOrders && setBulkDeleteOpen(false)}
         onConfirm={confirmDeleteSelectedOrders}
       />
 
-      <div
+      {!readOnly && <div
         className="package-order-filter-tags"
         style={{
           display: "grid",
@@ -881,7 +890,7 @@ export default function OrderList({
             <Button disabled icon={<Spin size="small" />} />
           )}
         </Space>
-      </div>
+      </div>}
 
       {error && (
         <Alert
@@ -895,10 +904,14 @@ export default function OrderList({
       <div className="package-orders-table">
         <Table
           rowKey="id"
-          rowSelection={{
-            selectedRowKeys: selectedOrderIds,
-            onChange: setSelectedOrderIds,
-          }}
+          rowSelection={
+            readOnly
+              ? undefined
+              : {
+                  selectedRowKeys: selectedOrderIds,
+                  onChange: setSelectedOrderIds,
+                }
+          }
           columns={visibleColumns}
           dataSource={filteredOrders}
           loading={loading}
@@ -942,7 +955,7 @@ export default function OrderList({
         open={viewingOrder}
         order={viewingOrderData}
         onClose={() => setViewingOrder(false)}
-        onEdit={onEdit}
+        onEdit={readOnly ? undefined : onEdit}
         onCopy={onCopyTrackingNumber}
         onOpenTracking={openTrackingFromDetail}
         onToggleWatchlist={onToggleWatchlist}
