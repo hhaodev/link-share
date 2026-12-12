@@ -28,8 +28,12 @@ import { calculateAdditionalCostAdjustment } from "./dashboardConfig";
 import { matchesCustomOrderFilter } from "./customOrderFilters";
 
 function isWithinDateRange(value, range) {
-  if (!range?.[0] || !range?.[1] || !value) {
+  if (!range?.[0] || !range?.[1]) {
     return true;
+  }
+
+  if (!value) {
+    return false;
   }
 
   const dateValue =
@@ -55,6 +59,7 @@ export default function DashBoard() {
   const [selectedPaymentStatuses, setSelectedPaymentStatuses] = useState([]);
   const [orderDateRange, setOrderDateRange] = useState(null);
   const [receivedDateRange, setReceivedDateRange] = useState(null);
+  const [saleDateRange, setSaleDateRange] = useState(null);
   const [search, setSearch] = useState("");
   const [activeCustomOrderFilter, setActiveCustomOrderFilter] = useState(null);
   const [addOrderOpen, setAddOrderOpen] = useState(false);
@@ -97,7 +102,7 @@ export default function DashBoard() {
           order.recipient,
           order.phone,
           order.distributor,
-          order.receivedAddress
+          order.receivedAddress,
         ]
           .filter(Boolean)
           .some((value) => String(value).toLocaleLowerCase().includes(query));
@@ -109,12 +114,14 @@ export default function DashBoard() {
         order.receivedDate,
         receivedDateRange,
       );
+      const matchesSaleDate = isWithinDateRange(order.saleDate, saleDateRange);
       return (
         matchesCustomFilter &&
         matchesStatus &&
         matchesSearch &&
         matchesOrderDate &&
-        matchesReceivedDate
+        matchesReceivedDate &&
+        matchesSaleDate
       );
     });
   }, [
@@ -122,6 +129,7 @@ export default function DashBoard() {
     orders,
     activeCustomOrderFilter,
     receivedDateRange,
+    saleDateRange,
     search,
     selectedOrderStatuses,
     selectedPaymentStatuses,
@@ -230,6 +238,7 @@ export default function DashBoard() {
       receivedAddress: order.receivedAddress ?? "",
       orderDate: order.orderDate ? dayjs(order.orderDate) : null,
       receivedDate: order.receivedDate ? dayjs(order.receivedDate) : null,
+      saleDate: order.saleDate ? dayjs(order.saleDate) : null,
     });
     setAddOrderOpen(true);
   }
@@ -257,6 +266,7 @@ export default function DashBoard() {
         receivedAddress: values.receivedAddress ?? "",
         orderDate: values.orderDate?.format("YYYY-MM-DD") ?? null,
         receivedDate: values.receivedDate?.format("YYYY-MM-DD") ?? null,
+        saleDate: values.saleDate?.format("YYYY-MM-DD") ?? null,
         updatedAt: serverTimestamp(),
       };
 
@@ -527,11 +537,13 @@ export default function DashBoard() {
         selectedPaymentStatuses={selectedPaymentStatuses}
         orderDateRange={orderDateRange}
         receivedDateRange={receivedDateRange}
+        saleDateRange={saleDateRange}
         onApplyFilters={(filters) => {
           setSelectedOrderStatuses(filters.selectedOrderStatuses);
           setSelectedPaymentStatuses(filters.selectedPaymentStatuses);
           setOrderDateRange(filters.orderDateRange);
           setReceivedDateRange(filters.receivedDateRange);
+          setSaleDateRange(filters.saleDateRange);
         }}
         onAdd={openAddOrderModal}
         onImport={() => setImportOrdersOpen(true)}

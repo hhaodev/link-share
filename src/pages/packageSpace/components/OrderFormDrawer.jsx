@@ -216,7 +216,18 @@ export default function OrderFormDrawer({
             />
           </Form.Item>
           <Form.Item label="Trạng thái đơn hàng" name="orderStatus">
-            <Select options={orderStatusOptions} size="large" />
+            <Select
+              options={orderStatusOptions}
+              size="large"
+              onChange={(status) => {
+                if (status === "Đã bán ra") {
+                  form.setFieldValue("saleDate", dayjs());
+                }
+                if (status === "Đã nhận kho") {
+                  form.setFieldValue("receivedDate", dayjs());
+                }
+              }}
+            />
           </Form.Item>
           <Form.Item label="Trạng thái thu tiền" name="paymentStatus">
             <Select options={paymentStatusOptions} size="large" />
@@ -336,6 +347,14 @@ export default function OrderFormDrawer({
             <DatePicker
               className="package-order-date-input"
               placeholder="Chọn ngày nhận hàng"
+              format="DD/MM/YYYY"
+              size="large"
+            />
+          </Form.Item>
+          <Form.Item label="Ngày bán hàng" name="saleDate">
+            <DatePicker
+              className="package-order-date-input"
+              placeholder="Chọn ngày bán hàng"
               format="DD/MM/YYYY"
               size="large"
             />

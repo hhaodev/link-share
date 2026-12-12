@@ -14,6 +14,7 @@ export default function OrderFilterPanel({
   selectedPaymentStatuses,
   orderDateRange,
   receivedDateRange,
+  saleDateRange,
   onApply,
 }) {
   const [open, setOpen] = useState(false);
@@ -27,12 +28,15 @@ export default function OrderFilterPanel({
     useState(orderDateRange);
   const [draftReceivedDateRange, setDraftReceivedDateRange] =
     useState(receivedDateRange);
+  const [draftSaleDateRange, setDraftSaleDateRange] =
+    useState(saleDateRange);
 
   function openPanel() {
     setDraftOrderStatuses(selectedOrderStatuses);
     setDraftPaymentStatuses(selectedPaymentStatuses);
     setDraftOrderDateRange(orderDateRange);
     setDraftReceivedDateRange(receivedDateRange);
+    setDraftSaleDateRange(saleDateRange);
     setOpen(true);
   }
 
@@ -42,6 +46,7 @@ export default function OrderFilterPanel({
       selectedPaymentStatuses: draftPaymentStatuses,
       orderDateRange: draftOrderDateRange,
       receivedDateRange: draftReceivedDateRange,
+      saleDateRange: draftSaleDateRange,
     });
     setOpen(false);
   }
@@ -52,11 +57,13 @@ export default function OrderFilterPanel({
       selectedPaymentStatuses: [],
       orderDateRange: null,
       receivedDateRange: null,
+      saleDateRange: null,
     };
     setDraftOrderStatuses(clearedFilters.selectedOrderStatuses);
     setDraftPaymentStatuses(clearedFilters.selectedPaymentStatuses);
     setDraftOrderDateRange(clearedFilters.orderDateRange);
     setDraftReceivedDateRange(clearedFilters.receivedDateRange);
+    setDraftSaleDateRange(clearedFilters.saleDateRange);
     onApply(clearedFilters);
     setOpen(false);
   }
@@ -75,7 +82,8 @@ export default function OrderFilterPanel({
     selectedOrderStatuses.length +
     selectedPaymentStatuses.length +
     (orderDateRange?.[0] && orderDateRange?.[1] ? 1 : 0) +
-    (receivedDateRange?.[0] && receivedDateRange?.[1] ? 1 : 0);
+    (receivedDateRange?.[0] && receivedDateRange?.[1] ? 1 : 0) +
+    (saleDateRange?.[0] && saleDateRange?.[1] ? 1 : 0);
 
   return (
     <>
@@ -160,6 +168,17 @@ export default function OrderFilterPanel({
             placeholder={["Từ ngày", "Đến ngày"]}
             value={draftReceivedDateRange}
             onChange={setDraftReceivedDateRange}
+            size="large"
+            placement="bottomLeft"
+          />
+          <label className="package-order-filter-label">Ngày bán hàng</label>
+          <DatePicker.RangePicker
+            className="package-order-filter-date-range"
+            popupClassName="package-order-filter-date-range-popup"
+            format="DD/MM/YYYY"
+            placeholder={["Từ ngày", "Đến ngày"]}
+            value={draftSaleDateRange}
+            onChange={setDraftSaleDateRange}
             size="large"
             placement="bottomLeft"
           />

@@ -276,7 +276,7 @@ const orderColumns = [
     title: "Ngày đặt & nhận",
     key: "orderDate",
     render: (_, order) =>
-      order.orderDate || order.receivedDate ? (
+      order.orderDate || order.receivedDate || order.saleDate ? (
         <div className="package-order-date">
           {order.orderDate && (
             <div className="package-order-prices-item">
@@ -290,6 +290,12 @@ const orderColumns = [
               <Typography.Text>
                 {formatDate(order.receivedDate)}
               </Typography.Text>
+            </div>
+          )}
+          {order.saleDate && (
+            <div className="package-order-prices-item">
+              <Typography.Text>Ngày bán:</Typography.Text>
+              <Typography.Text>{formatDate(order.saleDate)}</Typography.Text>
             </div>
           )}
         </div>
@@ -376,6 +382,7 @@ export default function OrderList({
   selectedPaymentStatuses,
   orderDateRange,
   receivedDateRange,
+  saleDateRange,
   onApplyFilters,
   onAdd,
   onImport,
@@ -758,6 +765,7 @@ export default function OrderList({
             selectedPaymentStatuses={selectedPaymentStatuses}
             orderDateRange={orderDateRange}
             receivedDateRange={receivedDateRange}
+            saleDateRange={saleDateRange}
             onApply={onApplyFilters}
           />
           <Button

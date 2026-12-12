@@ -50,6 +50,10 @@ const exportColumns = [
     value: (order) => formatDate(order.receivedDate),
   },
   {
+    title: "Ngày bán hàng",
+    value: (order) => formatDate(order.saleDate),
+  },
+  {
     title: "Ngày tạo",
     value: (order) => formatFirestoreDate(order.createdAt),
   },

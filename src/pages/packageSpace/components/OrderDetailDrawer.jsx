@@ -161,6 +161,9 @@ export default function OrderDetailDrawer({
         <Descriptions.Item label="Ngày nhận hàng">
           {order?.receivedDate ? formatDate(order?.receivedDate) : "—"}
         </Descriptions.Item>
+        <Descriptions.Item label="Ngày bán hàng">
+          {order?.saleDate ? formatDate(order?.saleDate) : "—"}
+        </Descriptions.Item>
       </Descriptions>
     </Drawer>
   );
