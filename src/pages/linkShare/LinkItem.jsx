@@ -172,15 +172,15 @@ export default function LinkItem({ link, boxId, canManageLink }) {
               </Typography.Text>
               <Button
                 type="text"
-                icon={<QrCode size={16} aria-hidden="true" />}
-                onClick={() => setShareOpen(true)}
-                aria-label="Chia sẻ link bằng QR"
-              />
-              <Button
-                type="text"
                 icon={<Copy size={16} aria-hidden="true" />}
                 onClick={() => handleCopy(true)}
                 aria-label="Sao chép link"
+              />
+              <Button
+                type="text"
+                icon={<QrCode size={16} aria-hidden="true" />}
+                onClick={() => setShareOpen(true)}
+                aria-label="Chia sẻ link bằng QR"
               />
               <Dropdown
                 trigger={["click"]}

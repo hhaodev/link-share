@@ -6,6 +6,7 @@ import {
   onSnapshot,
   orderBy,
   query,
+  setDoc,
   writeBatch,
 } from "firebase/firestore";
 import { Link2 } from "lucide-react";
@@ -23,6 +24,8 @@ const LinkShare = () => {
   const [boxes, setBoxes] = useState([]);
   const [loadingBoxes, setLoadingBoxes] = useState(true);
   const [deletingBoxIds, setDeletingBoxIds] = useState(new Set());
+  const [boxOrder, setBoxOrder] = useState([]);
+  const [movingBoxIds, setMovingBoxIds] = useState(new Set());
 
   useEffect(() => {
     const q = query(collection(db, "boxes"), orderBy("createdAt", "asc"));
@@ -32,6 +35,40 @@ const LinkShare = () => {
     });
     return unsub;
   }, []);
+
+  useEffect(() => {
+    if (!user?.uid) {
+      try {
+        const storedOrder = JSON.parse(
+          localStorage.getItem("link-share-box-order:guest"),
+        );
+        setBoxOrder(Array.isArray(storedOrder) ? storedOrder : []);
+      } catch (error) {
+        console.error("Failed to load guest box order:", error);
+        setBoxOrder([]);
+      }
+      return undefined;
+    }
+
+    const orderRef = doc(
+      db,
+      "users",
+      user.uid,
+      "accountSettings",
+      "boxOrder",
+    );
+    return onSnapshot(
+      orderRef,
+      (snap) => {
+        const storedOrder = snap.data()?.ids;
+        setBoxOrder(Array.isArray(storedOrder) ? storedOrder : []);
+      },
+      (error) => {
+        console.error("Failed to load box order:", error);
+        setBoxOrder([]);
+      },
+    );
+  }, [user?.uid]);
 
   async function handleDeleteBox(boxId) {
     const box = boxes.find((item) => item.id === boxId);
@@ -58,6 +95,67 @@ const LinkShare = () => {
       });
     }
   }
+
+  async function persistBoxOrder(nextOrder) {
+    if (user?.uid) {
+      await setDoc(
+        doc(db, "users", user.uid, "accountSettings", "boxOrder"),
+        { ids: nextOrder },
+        { merge: true },
+      );
+      return;
+    }
+
+    localStorage.setItem("link-share-box-order:guest", JSON.stringify(nextOrder));
+  }
+
+  async function handleMoveBox(boxId, offset) {
+    const orderedBoxes = getOrderedBoxes();
+    const currentIndex = orderedBoxes.findIndex((box) => box.id === boxId);
+    const targetIndex = currentIndex + offset;
+    if (
+      currentIndex < 0 ||
+      targetIndex < 0 ||
+      targetIndex >= orderedBoxes.length
+    ) {
+      return;
+    }
+
+    const nextBoxes = [...orderedBoxes];
+    [nextBoxes[currentIndex], nextBoxes[targetIndex]] = [
+      nextBoxes[targetIndex],
+      nextBoxes[currentIndex],
+    ];
+    const nextOrder = nextBoxes.map((box) => box.id);
+
+    setMovingBoxIds((prev) => new Set(prev).add(boxId));
+    try {
+      await persistBoxOrder(nextOrder);
+      setBoxOrder(nextOrder);
+    } catch (error) {
+      console.error("Failed to save box order:", error);
+      message.error("Không thể lưu thứ tự box. Vui lòng thử lại.");
+    } finally {
+      setMovingBoxIds((prev) => {
+        const next = new Set(prev);
+        next.delete(boxId);
+        return next;
+      });
+    }
+  }
+
+  function getOrderedBoxes() {
+    if (!boxOrder.length) return boxes;
+    const knownIds = new Set(boxes.map((box) => box.id));
+    const boxById = new Map(boxes.map((box) => [box.id, box]));
+    const ordered = boxOrder
+      .filter((id) => typeof id === "string" && knownIds.has(id))
+      .map((id) => boxById.get(id));
+    const orderedIds = new Set(ordered.map((box) => box.id));
+    return [...ordered, ...boxes.filter((box) => !orderedIds.has(box.id))];
+  }
+
+  const orderedBoxes = getOrderedBoxes();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <AccountBar
@@ -69,7 +167,7 @@ const LinkShare = () => {
         <div style={{ padding: 24, textAlign: "center" }}>
           <Spin />
         </div>
-      ) : boxes.length === 0 ? (
+      ) : orderedBoxes.length === 0 ? (
         <Empty
           description="Chưa có box nào. Tạo một box để bắt đầu!"
           image={<Link2 size={36} aria-hidden="true" />}
@@ -78,12 +176,16 @@ const LinkShare = () => {
         />
       ) : (
         <div className="boxes-grid">
-          {boxes.map((box) => (
+          {orderedBoxes.map((box, index) => (
             <Box
               key={box.id}
               box={box}
               onDelete={handleDeleteBox}
+              onMove={handleMoveBox}
+              moveIndex={index}
+              moveLength={orderedBoxes.length}
               isDeleting={deletingBoxIds.has(box.id)}
+              isMoving={movingBoxIds.has(box.id)}
             />
           ))}
         </div>

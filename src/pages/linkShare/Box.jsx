@@ -9,7 +9,16 @@ import {
   Spin,
   Typography,
 } from "antd";
-import { Check, MoreHorizontal, Pencil, Plus, Trash2, X } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from "lucide-react";
 import {
   addDoc,
   collection,
@@ -27,7 +36,15 @@ import useAntMessage from "../../hooks/useAntMessage";
 import { isValidUrl } from "../../utils/helpers";
 import LinkItem from "./LinkItem";
 
-export default function Box({ box, onDelete, isDeleting }) {
+export default function Box({
+  box,
+  onDelete,
+  onMove,
+  moveIndex,
+  moveLength,
+  isDeleting,
+  isMoving,
+}) {
   const message = useAntMessage();
   const { user, authLoading } = useUserContext();
   const canManageBox = !box.createdByUid || user?.uid === box.createdByUid;
@@ -168,43 +185,63 @@ export default function Box({ box, onDelete, isDeleting }) {
     <Card
       size="small"
       style={{
-        opacity: isDeleting ? 0.5 : 1,
+        opacity: isDeleting || isMoving ? 0.5 : 1,
         transition: "opacity 0.2s",
-        pointerEvents: isDeleting ? "none" : undefined,
+        pointerEvents: isDeleting || isMoving ? "none" : undefined,
       }}
       title={titleNode}
       extra={
-        canManageBox ? (
-          <Dropdown
-            trigger={["click"]}
-            placement="bottomRight"
-            menu={{
-              items: [
-                {
-                  key: "edit",
-                  label: "Sửa",
-                  icon: <Pencil size={14} aria-hidden="true" />,
-                  onClick: () => setIsEditingName(true),
-                },
-                { key: "tag-divider", type: "divider" },
-                {
-                  key: "delete",
-                  label: "Xóa",
-                  danger: true,
-                  icon: <Trash2 size={14} aria-hidden="true" />,
-                  onClick: () => onDelete(box.id),
-                },
+        <Dropdown
+          trigger={["click"]}
+          placement="bottomRight"
+          menu={{
+            items: [
+              ...[
+                canManageBox
+                  ? {
+                      key: "edit",
+                      label: "Sửa",
+                      icon: <Pencil size={14} aria-hidden="true" />,
+                      onClick: () => setIsEditingName(true),
+                    }
+                  : {},
               ],
-            }}
-          >
-            <Button
-              type="text"
-              size="medium"
-              loading={isDeleting}
-              icon={<MoreHorizontal size={14} aria-hidden="true" />}
-            />
-          </Dropdown>
-        ) : null
+              {
+                key: "move-up",
+                label: "Chuyển lên",
+                icon: <ArrowUp size={14} aria-hidden="true" />,
+                disabled: isMoving || moveIndex === 0,
+                onClick: () => onMove(box.id, -1),
+              },
+              {
+                key: "move-down",
+                label: "Chuyển xuống",
+                icon: <ArrowDown size={14} aria-hidden="true" />,
+                disabled: isMoving || moveIndex === moveLength - 1,
+                onClick: () => onMove(box.id, 1),
+              },
+              { key: "tag-divider", type: "divider" },
+              ...[
+                canManageBox
+                  ? {
+                      key: "delete",
+                      label: "Xóa",
+                      danger: true,
+                      icon: <Trash2 size={14} aria-hidden="true" />,
+                      onClick: () => onDelete(box.id),
+                    }
+                  : {},
+              ],
+            ],
+          }}
+        >
+          <Button
+            type="text"
+            size="medium"
+            loading={isDeleting}
+            icon={<MoreHorizontal size={14} aria-hidden="true" />}
+          />
+        </Dropdown>
       }
     >
       {canManageBox && (
