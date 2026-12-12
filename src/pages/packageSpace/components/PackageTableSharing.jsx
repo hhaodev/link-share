@@ -24,7 +24,6 @@ export default function PackageTableSharing({
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [shares, setShares] = useState([]);
-  console.log("🚀 ~ PackageTableSharing ~ shares:", shares);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState(false);
@@ -116,6 +115,7 @@ export default function PackageTableSharing({
         className="tracker-settings-button"
         icon={<Share2 size={16} aria-hidden="true" />}
         onClick={() => setOpen(true)}
+        loading={loading}
       >
         {shares.length > 0 && `(${shares.length})`}
       </Button>
