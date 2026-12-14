@@ -7,10 +7,17 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "poll:spx": "node scripts/poll-spx.js"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "antd": "^6.7.1",
+    "fflate": "^0.8.4",
     "firebase": "^13.1.0",
+    "firebase-admin": "^14.5.1",
+    "lucide-react": "^1.88.0",
+    "motion": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -19,6 +26,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.89.0",
-    "vite": "^8.3.5"
+    "vite": "^8.3.5",
+    "wrangler": "^4.166.0"
   }
 }

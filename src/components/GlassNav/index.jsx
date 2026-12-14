@@ -1,0 +1,44 @@
+import { Boxes, Package, Link2 } from "lucide-react";
+
+import GlassSurface from "../GlassSurface";
+import "./index.css";
+
+const tabs = [
+  { key: "linksharing", label: "", icon: Link2 },
+  { key: "packagetracker", label: "", icon: Package },
+  { key: "packagespace", label: "", icon: Boxes },
+];
+
+export default function LiquidGlassNav({
+  activeTab,
+  onTabChange,
+  layout = "horizontal",
+}) {
+  return (
+    <GlassSurface>
+      <nav className={`liquid-nav liquid-nav--${layout}`}>
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.key;
+
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              className={`liquid-nav__item ${
+                active ? "liquid-nav__item--active" : ""
+              }`}
+              aria-current={active ? "page" : undefined}
+              onClick={() => onTabChange(tab.key)}
+            >
+              <span className="liquid-nav__content">
+                <Icon size={24} />
+                <span className="liquid-nav__label">{tab.label}</span>
+              </span>
+            </button>
+          );
+        })}
+      </nav>
+    </GlassSurface>
+  );
+}

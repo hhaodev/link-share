@@ -1,0 +1,74 @@
+.liquid-nav {
+    display: flex;
+    gap: 4px;
+}
+
+.liquid-nav--horizontal {
+    width: "fit-content";
+    display: flex;
+}
+
+.liquid-nav--horizontal .liquid-nav__content {
+    padding: 8px 16px
+}
+
+.liquid-nav--vertical {
+    display: flex;
+    flex-direction: column;
+}
+
+.liquid-nav--vertical .liquid-nav__content {
+    padding: 16px 2px
+}
+
+.liquid-nav__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.18s ease;
+}
+
+.liquid-nav__capsule {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: 999px;
+}
+
+.liquid-nav__content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+    width: fit-content;
+}
+
+.liquid-nav__label {
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+    line-height: 1;
+}
+
+.liquid-nav__item--active {
+    border-radius: 24px;
+    background-color: var(--app-surface-selected-0);
+}
+
+.liquid-nav--vertical .liquid-nav__item--active {
+    border-radius: 28px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .liquid-nav__item {
+        transition: none;
+    }
+}
