@@ -61,6 +61,7 @@ export default function TrackerLists({
 
   return (
     <Tabs
+      destroyOnHidden
       className="tracker-tabs"
       activeKey={activeViewTab}
       onChange={setActiveViewTab}
