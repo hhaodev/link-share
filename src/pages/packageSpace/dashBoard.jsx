@@ -739,7 +739,9 @@ export default function DashBoard() {
         title="Quyền xem đã bị thu hồi"
         open={requestedShareWasRevoked}
         closable={false}
-        maskClosable={false}
+        mask={{
+          closable: false,
+        }}
         keyboard={false}
         okCancel={false}
         okText="OK"

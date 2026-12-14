@@ -4,6 +4,15 @@
   color: var(--app-text-primary);
 }
 
+.app-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.app-page[hidden] {
+  display: none !important;
+}
+
 .app-loading-fallback {
   position: fixed;
   z-index: 9999;

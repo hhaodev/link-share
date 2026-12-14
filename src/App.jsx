@@ -7,8 +7,8 @@ import {
   useMemo,
   useRef,
   useState,
-  useTransition,
 } from "react";
+
 import "./App.css";
 
 import AppHeader from "./components/AppHeader";
@@ -19,12 +19,18 @@ import useAntdOverlay from "./hooks/useAntOverlay";
 import { useDeviceInfo } from "./hooks/useDeviceInfo";
 import { useQueryLocalState } from "./hooks/useQueryLocalState";
 import { useQueryState } from "./hooks/useQueryState";
-import PackageSpace from "./pages/packageSpace";
 
 const LinkShare = lazy(() => import("./pages/linkShare"));
 const PackageTracker = lazy(() => import("./pages/packageTracker"));
+const PackageSpace = lazy(() => import("./pages/packageSpace"));
 
 const { Content } = Layout;
+
+const PAGE_COMPONENTS = {
+  linksharing: LinkShare,
+  packagetracker: PackageTracker,
+  packagespace: PackageSpace,
+};
 
 function LoadingFallbackMarker({ onShow }) {
   useEffect(() => {
@@ -45,24 +51,92 @@ function LoadedContentMarker({ onLoad }) {
 export default function App() {
   const { isIOS, isStandaloneApp, isMobileView } = useDeviceInfo();
   const hasOverlay = useAntdOverlay();
+
   const [activeTab, setActiveTab] = useQueryLocalState(
     "platform",
     "packagetracker",
   );
+
   const [trackingNumber, setTrackingNumber] = useQueryState("tracking", "");
+
   const [activeViewTab, setActiveViewTab] = useQueryState("space", "watch");
-  const [, startTransition] = useTransition();
+
+  // --------------------------------------------------
+  // Keep Alive
+  // --------------------------------------------------
+
+  const initialTabRef = useRef(
+    PAGE_COMPONENTS[activeTab] ? activeTab : "packagetracker",
+  );
+
+  const [visitedTabs, setVisitedTabs] = useState(
+    () => new Set([PAGE_COMPONENTS[activeTab] ? activeTab : "packagetracker"]),
+  );
+
+  // Bắt các thay đổi activeTab từ URL hoặc notification,
+  // không chỉ từ thao tác bấm navbar.
+  useEffect(() => {
+    if (!PAGE_COMPONENTS[activeTab]) {
+      setActiveTab("packagetracker", { replace: true });
+      return;
+    }
+
+    setVisitedTabs((previous) => {
+      if (previous.has(activeTab)) {
+        return previous;
+      }
+
+      const next = new Set(previous);
+      next.add(activeTab);
+      return next;
+    });
+  }, [activeTab, setActiveTab]);
+
+  const handleTabChange = useCallback(
+    (tab) => {
+      if (!PAGE_COMPONENTS[tab] || tab === activeTab) {
+        return;
+      }
+
+      // Đánh dấu đã truy cập ngay lập tức.
+      // Không cần chờ effect.
+      setVisitedTabs((previous) => {
+        if (previous.has(tab)) {
+          return previous;
+        }
+
+        const next = new Set(previous);
+        next.add(tab);
+        return next;
+      });
+
+      setActiveTab(tab);
+      setTrackingNumber(undefined, { replace: true });
+      setActiveViewTab(undefined, { replace: true });
+    },
+    [activeTab, setActiveTab, setTrackingNumber, setActiveViewTab],
+  );
+
+  // --------------------------------------------------
+  // App states
+  // --------------------------------------------------
 
   const [installPrompt, setInstallPrompt] = useState(null);
   const [isAppInstalled, setIsAppInstalled] = useState(isStandaloneApp);
+
   const [isLoadingVisible, setIsLoadingVisible] = useState(true);
   const [isLoadingExiting, setIsLoadingExiting] = useState(false);
   const [hasInitialContentLoaded, setHasInitialContentLoaded] = useState(false);
+
   const hasInitializedRef = useRef(false);
-  const loadingStartedAtRef = useRef(null);
+  const loadingStartedAtRef = useRef(performance.now());
 
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const lastScrollY = useRef(0);
+
+  // --------------------------------------------------
+  // Header scroll
+  // --------------------------------------------------
 
   useEffect(() => {
     lastScrollY.current = window.scrollY;
@@ -71,24 +145,17 @@ export default function App() {
       const currentScrollY = window.scrollY;
       const delta = currentScrollY - lastScrollY.current;
 
-      // Luôn hiện header khi ở gần đầu trang
       if (currentScrollY <= 10) {
         setIsHeaderVisible(true);
         lastScrollY.current = currentScrollY;
         return;
       }
 
-      // Bỏ qua chuyển động quá nhỏ để tránh header nhấp nháy
-      if (Math.abs(delta) < 6) return;
-
-      if (delta > 0) {
-        // Cuộn xuống nội dung -> ẩn header
-        setIsHeaderVisible(false);
-      } else {
-        // Cuộn lên nội dung -> hiện header
-        setIsHeaderVisible(true);
+      if (Math.abs(delta) < 6) {
+        return;
       }
 
+      setIsHeaderVisible(delta < 0);
       lastScrollY.current = currentScrollY;
     };
 
@@ -101,13 +168,13 @@ export default function App() {
     };
   }, []);
 
+  // --------------------------------------------------
+  // Initial loading
+  // --------------------------------------------------
+
   const showLoading = useCallback(() => {
     if (hasInitializedRef.current) {
       return;
-    }
-
-    if (loadingStartedAtRef.current === null) {
-      loadingStartedAtRef.current = performance.now();
     }
 
     setIsLoadingExiting(false);
@@ -123,26 +190,18 @@ export default function App() {
     setHasInitialContentLoaded(true);
   }, []);
 
-  const handleTabChange = useCallback(
-    (tab) => {
-      setActiveTab(tab);
-      setTrackingNumber(undefined, { replace: true });
-      setActiveViewTab(undefined, { replace: true });
-    },
-    [setActiveTab, setActiveViewTab, setTrackingNumber],
-  );
-
   useEffect(() => {
     if (!hasInitialContentLoaded || !isLoadingVisible) {
       return;
     }
 
     const elapsed = performance.now() - loadingStartedAtRef.current;
+
     const remaining = Math.max(0, 1000 - elapsed);
-    const timeoutId = window.setTimeout(
-      () => setIsLoadingExiting(true),
-      remaining,
-    );
+
+    const timeoutId = window.setTimeout(() => {
+      setIsLoadingExiting(true);
+    }, remaining);
 
     return () => window.clearTimeout(timeoutId);
   }, [hasInitialContentLoaded, isLoadingVisible]);
@@ -160,47 +219,20 @@ export default function App() {
     return () => window.clearTimeout(timeoutId);
   }, [isLoadingExiting]);
 
+  // --------------------------------------------------
+  // Install app
+  // --------------------------------------------------
+
   const shouldShowInstallGuide = isIOS && !isAppInstalled;
 
-  function markAppInstalled() {
+  const markAppInstalled = useCallback(() => {
     setIsAppInstalled(true);
     setInstallPrompt(null);
-  }
-
-  useEffect(() => {
-    if (trackingNumber) {
-      setActiveTab("packagetracker", { replace: true });
-    }
-  }, [trackingNumber, setActiveTab, setActiveViewTab]);
-
-  useEffect(() => {
-    function handleNotificationTrackingClick(event) {
-      const data = event.data || event.message || {};
-      if (data.type !== "NOTIFICATION_TRACKING_CLICK") return;
-      const clickedTrackingNumber = String(data.trackingNumber || "").trim();
-      if (!clickedTrackingNumber) return;
-      setActiveTab("packagetracker", { replace: true });
-      setTrackingNumber(clickedTrackingNumber, { replace: true });
-      window.dispatchEvent(new PopStateEvent("popstate"));
-    }
-
-    navigator.serviceWorker?.addEventListener(
-      "message",
-      handleNotificationTrackingClick,
-    );
-    window.addEventListener("message", handleNotificationTrackingClick);
-    return () => {
-      navigator.serviceWorker?.removeEventListener(
-        "message",
-        handleNotificationTrackingClick,
-      );
-      window.removeEventListener("message", handleNotificationTrackingClick);
-    };
-  }, [setActiveTab, setTrackingNumber]);
+  }, []);
 
   useEffect(() => {
     function updateStandaloneState() {
-      setIsAppInstalled(() => isStandaloneApp);
+      setIsAppInstalled(isStandaloneApp);
     }
 
     function handleBeforeInstallPrompt(event) {
@@ -232,47 +264,108 @@ export default function App() {
 
       window.removeEventListener("appinstalled", handleAppInstalled);
     };
-  }, []);
+  }, [isStandaloneApp, markAppInstalled]);
 
-  const pageContent = useMemo(() => {
-    switch (activeTab) {
-      case "linksharing":
-        return <LinkShare />;
+  // --------------------------------------------------
+  // Tracking URL
+  // --------------------------------------------------
 
-      case "packagetracker":
-        return <PackageTracker />;
-
-      case "packagespace":
-        return <PackageSpace />;
-
-      default:
-        return <PackageTracker />;
+  useEffect(() => {
+    if (trackingNumber) {
+      setActiveTab("packagetracker", { replace: true });
     }
-  }, [activeTab]);
+  }, [trackingNumber, setActiveTab]);
+
+  // --------------------------------------------------
+  // Notification click
+  // --------------------------------------------------
+
+  useEffect(() => {
+    function handleNotificationTrackingClick(event) {
+      const data = event.data || event.message || {};
+
+      if (data.type !== "NOTIFICATION_TRACKING_CLICK") {
+        return;
+      }
+
+      const clickedTrackingNumber = String(data.trackingNumber || "").trim();
+
+      if (!clickedTrackingNumber) {
+        return;
+      }
+
+      setActiveTab("packagetracker", { replace: true });
+
+      setTrackingNumber(clickedTrackingNumber, {
+        replace: true,
+      });
+
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }
+
+    navigator.serviceWorker?.addEventListener(
+      "message",
+      handleNotificationTrackingClick,
+    );
+
+    window.addEventListener("message", handleNotificationTrackingClick);
+
+    return () => {
+      navigator.serviceWorker?.removeEventListener(
+        "message",
+        handleNotificationTrackingClick,
+      );
+
+      window.removeEventListener("message", handleNotificationTrackingClick);
+    };
+  }, [setActiveTab, setTrackingNumber]);
+
+  // --------------------------------------------------
+  // Global context
+  // --------------------------------------------------
+
+  const globalContextValue = useMemo(
+    () => ({
+      activeTab,
+      setActiveTab,
+
+      trackingNumber,
+      setTrackingNumber,
+
+      activeViewTab,
+      setActiveViewTab,
+
+      installPrompt,
+      setInstallPrompt,
+
+      isAppInstalled,
+      markAppInstalled,
+
+      isIOS,
+      shouldShowInstallGuide,
+    }),
+    [
+      activeTab,
+      setActiveTab,
+      trackingNumber,
+      setTrackingNumber,
+      activeViewTab,
+      setActiveViewTab,
+      installPrompt,
+      isAppInstalled,
+      markAppInstalled,
+      isIOS,
+      shouldShowInstallGuide,
+    ],
+  );
+
+  // --------------------------------------------------
+  // Render
+  // --------------------------------------------------
 
   return (
     <UserProvider>
-      <GlobalContext.Provider
-        value={{
-          activeTab,
-          setActiveTab,
-
-          trackingNumber,
-          setTrackingNumber,
-
-          activeViewTab,
-          setActiveViewTab,
-
-          installPrompt,
-          setInstallPrompt,
-
-          isAppInstalled,
-          markAppInstalled,
-
-          isIOS,
-          shouldShowInstallGuide,
-        }}
-      >
+      <GlobalContext.Provider value={globalContextValue}>
         <Layout className="app-layout">
           <div
             className={`app-header-wrapper ${
@@ -283,6 +376,7 @@ export default function App() {
           >
             <AppHeader activeTab={activeTab} />
           </div>
+
           <Content
             style={{
               paddingBottom: isMobileView ? "90px" : "",
@@ -290,15 +384,47 @@ export default function App() {
             }}
             className="app-content"
           >
-            <Suspense fallback={<LoadingFallbackMarker onShow={showLoading} />}>
-              {pageContent}
-              <LoadedContentMarker onLoad={finishLoading} />
-            </Suspense>
+            {Object.entries(PAGE_COMPONENTS).map(([key, Component]) => {
+              if (!visitedTabs.has(key)) {
+                return null;
+              }
+
+              const isInitialPage = key === initialTabRef.current;
+
+              const isActive = activeTab === key;
+
+              return (
+                <div
+                  key={key}
+                  className="app-page"
+                  style={{
+                    display: isActive ? "block" : "none",
+                    width: "100%",
+                    minWidth: 0,
+                  }}
+                >
+                  <Suspense
+                    fallback={
+                      isInitialPage ? (
+                        <LoadingFallbackMarker onShow={showLoading} />
+                      ) : null
+                    }
+                  >
+                    <Component />
+
+                    {isInitialPage && (
+                      <LoadedContentMarker onLoad={finishLoading} />
+                    )}
+                  </Suspense>
+                </div>
+              );
+            })}
           </Content>
+
           <div
-            className={`navbar-wrapper ${
-              hasOverlay ? "hidden" : "show"
-            } ${isMobileView ? "mobile-view" : "desktop-view"}`}
+            className={`navbar-wrapper ${hasOverlay ? "hidden" : "show"} ${
+              isMobileView ? "mobile-view" : "desktop-view"
+            }`}
           >
             <LiquidGlassNav
               layout={isMobileView ? "horizontal" : "vertical"}
@@ -307,14 +433,18 @@ export default function App() {
             />
           </div>
         </Layout>
+
         {isLoadingVisible && (
           <div
-            className={`app-loading-fallback${isLoadingExiting ? " app-loading-fallback--exiting" : ""}`}
+            className={`app-loading-fallback${
+              isLoadingExiting ? " app-loading-fallback--exiting" : ""
+            }`}
             aria-hidden="true"
           >
             <div className="app-loading-icon">
               <img src="/icon-512.png" alt="" width="100" height="100" />
             </div>
+
             <div className="app-loading-credit">dev by HaoDev</div>
           </div>
         )}

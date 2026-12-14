@@ -35,6 +35,12 @@ export default function LiquidGlassNav({
                 <motion.span
                   layoutId="liquid-nav-capsule"
                   className="liquid-nav__capsule"
+                  transition={{
+                    type: "spring",
+                    stiffness: 450,
+                    damping: 35,
+                    mass: 0.8,
+                  }}
                 />
               )}
 
