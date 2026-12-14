@@ -94,19 +94,15 @@
 
 .navbar-wrapper.mobile-view.hidden {
   transform: translate3d(-50%, 200px, 0);
-  opacity: 0;
   transition:
-    transform 0.5s cubic-bezier(0.4, 0, 1, 1),
-    opacity 0.5s ease;
+    transform 0.3s cubic-bezier(0.4, 0, 1, 1);
   pointer-events: none;
 }
 
 .navbar-wrapper.mobile-view.show {
   transform: translate3d(-50%, 0, 0);
-  opacity: 1;
   transition:
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.5s ease;
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* =========================
@@ -116,19 +112,14 @@
 .navbar-wrapper.desktop-view {
   left: 10px;
   top: 50%;
-  transition:
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.5s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* Trượt sang trái: nhanh */
 .navbar-wrapper.desktop-view.hidden {
   transform: translate3d(-200px, -50%, 0);
-  opacity: 0;
 
-  transition:
-    transform 0.5s cubic-bezier(0.4, 0, 1, 1),
-    opacity 0.5s ease;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 1, 1);
 
   pointer-events: none;
 }
@@ -136,20 +127,9 @@
 /* Trượt từ trái về: mượt */
 .navbar-wrapper.desktop-view.show {
   transform: translate3d(0, -50%, 0);
-  opacity: 1;
 
   transition:
-    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.5s ease;
-}
-
-/* =========================
-   VISIBLE STATE
-========================= */
-
-.navbar-wrapper.show {
-  opacity: 1;
-  pointer-events: auto;
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .app-header.ant-layout-header {
