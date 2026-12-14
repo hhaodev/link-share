@@ -4,6 +4,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useTransition,
@@ -124,13 +125,11 @@ export default function App() {
 
   const handleTabChange = useCallback(
     (tab) => {
-      startTransition(() => {
-        setActiveTab(tab);
-        setTrackingNumber(undefined, { replace: true });
-        setActiveViewTab(undefined, { replace: true });
-      });
+      setActiveTab(tab);
+      setTrackingNumber(undefined, { replace: true });
+      setActiveViewTab(undefined, { replace: true });
     },
-    [setActiveTab, setActiveViewTab, setTrackingNumber, startTransition],
+    [setActiveTab, setActiveViewTab, setTrackingNumber],
   );
 
   useEffect(() => {
@@ -235,18 +234,22 @@ export default function App() {
     };
   }, []);
 
-  const renderContent = () => {
+  const pageContent = useMemo(() => {
     switch (activeTab) {
       case "linksharing":
         return <LinkShare />;
+
       case "packagetracker":
         return <PackageTracker />;
+
       case "packagespace":
         return <PackageSpace />;
+
       default:
         return <PackageTracker />;
     }
-  };
+  }, [activeTab]);
+
   return (
     <UserProvider>
       <GlobalContext.Provider
@@ -288,7 +291,7 @@ export default function App() {
             className="app-content"
           >
             <Suspense fallback={<LoadingFallbackMarker onShow={showLoading} />}>
-              {renderContent()}
+              {pageContent}
               <LoadedContentMarker onLoad={finishLoading} />
             </Suspense>
           </Content>
@@ -296,15 +299,6 @@ export default function App() {
             className={`navbar-wrapper ${
               hasOverlay ? "hidden" : "show"
             } ${isMobileView ? "mobile-view" : "desktop-view"}`}
-            style={{
-              width: 0,
-              overflow: "visible",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              zIndex: 9999,
-            }}
           >
             <LiquidGlassNav
               layout={isMobileView ? "horizontal" : "vertical"}

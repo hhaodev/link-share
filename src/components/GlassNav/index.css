@@ -4,12 +4,12 @@
 }
 
 .liquid-nav--horizontal {
-    width: "fit-content";
+    width: fit-content;
     display: flex;
 }
 
 .liquid-nav--horizontal .liquid-nav__content {
-    padding: 8px 16px
+    padding: 8px 16px;
 }
 
 .liquid-nav--vertical {
@@ -18,10 +18,11 @@
 }
 
 .liquid-nav--vertical .liquid-nav__content {
-    padding: 16px 2px
+    padding: 16px 2px;
 }
 
 .liquid-nav__item {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -32,13 +33,16 @@
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.18s ease;
+    isolation: isolate;
 }
 
 .liquid-nav__capsule {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     border-radius: 999px;
+    background-color: var(--app-surface-selected-0);
+    pointer-events: none;
 }
 
 .liquid-nav__content {
@@ -60,11 +64,18 @@
 
 .liquid-nav__item--active {
     border-radius: 24px;
-    background-color: var(--app-surface-selected-0);
 }
 
 .liquid-nav--vertical .liquid-nav__item--active {
     border-radius: 28px;
+}
+
+.liquid-nav__indicator {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

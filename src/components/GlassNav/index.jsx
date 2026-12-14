@@ -31,6 +31,13 @@ export default function LiquidGlassNav({
               aria-current={active ? "page" : undefined}
               onClick={() => onTabChange(tab.key)}
             >
+              {active && (
+                <motion.span
+                  layoutId="liquid-nav-capsule"
+                  className="liquid-nav__capsule"
+                />
+              )}
+
               <span className="liquid-nav__content">
                 <Icon size={24} />
                 <span className="liquid-nav__label">{tab.label}</span>
