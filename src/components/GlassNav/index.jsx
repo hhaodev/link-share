@@ -19,34 +19,51 @@ export default function LiquidGlassNav({
   const { isMobileView } = useDeviceInfo();
   const navRef = useRef(null);
   const buttonRefs = useRef({});
-  const [indicator, setIndicator] = useState({
-    x: 0,
-    y: 0,
-    width: 0,
-    height: 0,
-    ready: false,
-  });
+  const [indicator, setIndicator] = useState(null);
 
   useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+
+    let raf = 0;
+
     const updateIndicator = () => {
-      const button = buttonRefs.current[activeTab];
+      cancelAnimationFrame(raf);
 
-      if (!button) return;
+      raf = requestAnimationFrame(() => {
+        const button = buttonRefs.current[activeTab];
+        if (!button || !nav) return;
 
-      setIndicator({
-        x: button.offsetLeft,
-        y: button.offsetTop,
-        width: button.offsetWidth,
-        height: button.offsetHeight,
-        ready: true,
+        const navRect = nav.getBoundingClientRect();
+        const buttonRect = button.getBoundingClientRect();
+
+        const next = {
+          x: buttonRect.left - navRect.left,
+          y: buttonRect.top - navRect.top,
+          width: buttonRect.width,
+          height: buttonRect.height,
+        };
+
+        setIndicator((previous) => {
+          if (
+            previous &&
+            Math.abs(previous.x - next.x) < 0.1 &&
+            Math.abs(previous.y - next.y) < 0.1 &&
+            Math.abs(previous.width - next.width) < 0.1 &&
+            Math.abs(previous.height - next.height) < 0.1
+          ) {
+            return previous;
+          }
+
+          return next;
+        });
       });
     };
 
     updateIndicator();
 
     const observer = new ResizeObserver(updateIndicator);
-
-    if (navRef.current) observer.observe(navRef.current);
+    observer.observe(nav);
 
     Object.values(buttonRefs.current).forEach((button) => {
       if (button) observer.observe(button);
@@ -55,6 +72,7 @@ export default function LiquidGlassNav({
     window.addEventListener("resize", updateIndicator);
 
     return () => {
+      cancelAnimationFrame(raf);
       observer.disconnect();
       window.removeEventListener("resize", updateIndicator);
     };
@@ -67,23 +85,24 @@ export default function LiquidGlassNav({
       displace={0}
     >
       <nav ref={navRef} className={`liquid-nav liquid-nav--${layout}`}>
-        <motion.span
-          className="liquid-nav__capsule"
-          initial={false}
-          animate={{
-            x: indicator.x,
-            y: indicator.y,
-            width: indicator.width,
-            height: indicator.height,
-            opacity: 1,
-          }}
-          transition={{
-            type: "spring",
-            stiffness: 450,
-            damping: 35,
-            mass: 0.8,
-          }}
-        />
+        {indicator && (
+          <motion.span
+            className="liquid-nav__capsule"
+            initial={false}
+            animate={{
+              x: indicator.x,
+              y: indicator.y,
+              width: indicator.width,
+              height: indicator.height,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: 260,
+              damping: 26,
+              mass: 0.8,
+            }}
+          />
+        )}
 
         {tabs.map((tab) => {
           const Icon = tab.icon;
