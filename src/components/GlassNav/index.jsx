@@ -1,5 +1,5 @@
-import { Boxes, Package, Link2 } from "lucide-react";
-
+import { Boxes, Link2, Package } from "lucide-react";
+import { motion } from "motion/react";
 import GlassSurface from "../GlassSurface";
 import "./index.css";
 

@@ -297,24 +297,12 @@ export default function App() {
               hasOverlay ? "hidden" : "show"
             } ${isMobileView ? "mobile-view" : "desktop-view"}`}
             style={{
-              ...(!isMobileView
-                ? {
-                    left: 40,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                  }
-                : {
-                    bottom: 20,
-                    left: "50%",
-                    transform: "translateX(-50%)",
-                  }),
               width: 0,
               overflow: "visible",
               display: "flex",
               flexDirection: "column",
               justifyContent: "center",
               alignItems: "center",
-              gap: 16,
               zIndex: 9999,
             }}
           >
