@@ -188,10 +188,19 @@ export default function WatchList({ items, onSearch, onRemove }) {
 
   if (items.length === 0) {
     return (
-      <Empty
-        description='Chưa theo dõi đơn nào. Tra cứu và bấm "Theo dõi" để nhận thông báo.'
-        image={Empty.PRESENTED_IMAGE_SIMPLE}
-      />
+      <div
+        style={{
+          backgroundColor: "var(--app-surface-panel)",
+          padding: "16px",
+          border: "1px solid var(--app-border-subtle)",
+          borderRadius: "var(--app-radius-panel)",
+        }}
+      >
+        <Empty
+          description='Chưa theo dõi đơn nào. Tra cứu và bấm "Theo dõi" để nhận thông báo.'
+          image={Empty.PRESENTED_IMAGE_SIMPLE}
+        />
+      </div>
     );
   }
 

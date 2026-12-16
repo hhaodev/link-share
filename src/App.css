@@ -3,6 +3,22 @@
   height: 100%;
   min-height: 100vh;
   color: var(--app-text-primary);
+  position: relative;
+  isolation: isolate;
+}
+
+/* Gradient Waves Background */
+.app-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.app-background>* {
+  width: 100%;
+  height: 100%;
 }
 
 .app-page {
@@ -96,14 +112,14 @@
   display: flex;
   justify-content: center;
 
-  transition: bottom 0.3s cubic-bezier(0, 1.25, 0, 1);
+  transition: bottom 0.5s cubic-bezier(0.65, 1.25, 0, 1);
 }
 
 .navbar-wrapper.mobile-view.hidden {
   bottom: -200px;
   pointer-events: none;
 
-  transition: bottom 0.3s cubic-bezier(1, 0, 0, 1);
+  transition: bottom 0.5s cubic-bezier(1, 0, 0, 1);
 }
 
 .navbar-wrapper.mobile-view.show {
@@ -123,14 +139,14 @@
   display: flex;
   align-items: center;
 
-  transition: left 0.3s cubic-bezier(0, 1.25, 0, 1)
+  transition: left 0.5s cubic-bezier(0.65, 1.25, 0, 1)
 }
 
 .navbar-wrapper.desktop-view.hidden {
   left: -200px;
   pointer-events: none;
 
-  transition: left 0.3s cubic-bezier(1, 0, 0, 1);
+  transition: left 0.5s cubic-bezier(1, 0, 0, 1);
 }
 
 .navbar-wrapper.desktop-view.show {

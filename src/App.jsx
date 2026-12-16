@@ -12,6 +12,7 @@ import useAntdOverlay from "./hooks/useAntOverlay";
 import { useDeviceInfo } from "./hooks/useDeviceInfo";
 import { useQueryLocalState } from "./hooks/useQueryLocalState";
 import { useQueryState } from "./hooks/useQueryState";
+import GradientWaves from "./components/BackGround";
 
 const LinkShare = lazy(() => import("./pages/linkShare"));
 const PackageTracker = lazy(() => import("./pages/packageTracker"));
@@ -248,6 +249,9 @@ export default function App() {
     }
     return (
       <Layout className="app-layout">
+        <div className="app-background">
+          <GradientWaves />
+        </div>
         <div
           className={`app-header-wrapper ${
             isHeaderVisible
