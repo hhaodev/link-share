@@ -32,16 +32,12 @@
 }
 
 body {
-  margin: 0;
-  min-width: 320px;
+  padding: 0;
+  box-sizing: border-box;
   color: var(--app-text-primary);
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   background-color: var(--app-bg);
-}
-
-#root {
-  min-height: 100svh;
 }
 
 .ant-layout {

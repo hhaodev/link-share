@@ -50,13 +50,7 @@ const LinkShare = () => {
       return undefined;
     }
 
-    const orderRef = doc(
-      db,
-      "users",
-      user.uid,
-      "accountSettings",
-      "boxOrder",
-    );
+    const orderRef = doc(db, "users", user.uid, "accountSettings", "boxOrder");
     return onSnapshot(
       orderRef,
       (snap) => {
@@ -106,7 +100,10 @@ const LinkShare = () => {
       return;
     }
 
-    localStorage.setItem("link-share-box-order:guest", JSON.stringify(nextOrder));
+    localStorage.setItem(
+      "link-share-box-order:guest",
+      JSON.stringify(nextOrder),
+    );
   }
 
   async function handleMoveBox(boxId, offset) {
@@ -158,10 +155,7 @@ const LinkShare = () => {
   const orderedBoxes = getOrderedBoxes();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <AccountBar
-        titleLoggedOut="Đăng nhập để tạo box cho riêng bạn"
-        descLoggedOut=""
-      />
+      <AccountBar hideComponent showHello />
       <CreateBoxForm />
       {loadingBoxes ? (
         <div style={{ padding: 24, textAlign: "center" }}>

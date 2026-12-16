@@ -1,7 +1,10 @@
-import { Boxes, Link2, Package } from "lucide-react";
+import { Boxes, Divide, Link2, Package } from "lucide-react";
 import { motion } from "motion/react";
+import AccountBar from "../AccountBar";
 import GlassSurface from "../GlassSurface";
 import "./index.css";
+import { Divider } from "antd";
+import { useDeviceInfo } from "../../hooks/useDeviceInfo";
 
 const tabs = [
   { key: "linksharing", label: "", icon: Link2 },
@@ -14,6 +17,7 @@ export default function LiquidGlassNav({
   onTabChange,
   layout = "horizontal",
 }) {
+  const { isMobileView } = useDeviceInfo();
   return (
     <GlassSurface>
       <nav className={`liquid-nav liquid-nav--${layout}`}>
@@ -51,6 +55,12 @@ export default function LiquidGlassNav({
             </button>
           );
         })}
+
+        <div className={`liquid-nav__item`}>
+          <span className="liquid-nav__content">
+            <AccountBar />
+          </span>
+        </div>
       </nav>
     </GlassSurface>
   );

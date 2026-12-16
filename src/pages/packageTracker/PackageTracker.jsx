@@ -189,7 +189,7 @@ export default function PackageTracker() {
 
   return (
     <div className="tracker-page">
-      <AccountBar ref={accountBarRef} />
+      <AccountBar ref={accountBarRef} hideComponent showHello />
       <section>
         <div className="tracker-search-panel">
           <div className="tracker-search-heading">

@@ -605,7 +605,7 @@ export default function DashBoard() {
 
   return (
     <div className="package-dashboard">
-      <AccountBar />
+      <AccountBar hideComponent showHello />
       <DashboardSummary
         readOnly={readOnly}
         values={summaryValues}

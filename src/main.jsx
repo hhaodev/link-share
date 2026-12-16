@@ -3,6 +3,7 @@ import viVN from "antd/locale/vi_VN";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
 import "./index.css";
+import UserProvider from "./contexts/UserProvider";
 
 createRoot(document.getElementById("root")).render(
   <ConfigProvider
@@ -25,7 +26,9 @@ createRoot(document.getElementById("root")).render(
     }}
   >
     <AntdApp>
-      <App />
+      <UserProvider>
+        <App />
+      </UserProvider>
     </AntdApp>
   </ConfigProvider>,
 );

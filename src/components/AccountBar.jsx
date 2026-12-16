@@ -2,6 +2,7 @@ import {
   Alert,
   Avatar,
   Button,
+  Dropdown,
   Modal,
   Space,
   Spin,
@@ -9,10 +10,28 @@ import {
   Tag,
   Typography,
 } from "antd";
-import { Bell, CircleAlert, Download, LogOut, Settings } from "lucide-react";
+import {
+  Bell,
+  CircleAlert,
+  Download,
+  LogOut,
+  Moon,
+  Settings,
+  SettingsIcon,
+  Sun,
+  Sunrise,
+  Sunset,
+  UserRound,
+} from "lucide-react";
 import { signOut } from "firebase/auth";
 import { doc, onSnapshot, setDoc } from "firebase/firestore";
-import { forwardRef, useEffect, useImperativeHandle, useState } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import NotificationSettings from "./notificationSetting";
 import { useGlobal } from "../contexts/GlobalContext";
 import { useUser, useUserContext } from "../contexts/UserContext";
@@ -25,12 +44,27 @@ import {
 import { useLocalState } from "../hooks/useLocalState";
 import LoginScreen from "./LoginScreen";
 import { ModalSizes } from "../contants";
+import { useDeviceInfo } from "../hooks/useDeviceInfo";
+
+function getGreeting(hour, name) {
+  if (hour >= 5 && hour < 12) {
+    return { text: `Chào buổi sáng, ${name || "bạn"}!`, icon: Sunrise };
+  }
+
+  if (hour >= 12 && hour < 18) {
+    return { text: `Chào buổi chiều, ${name || "bạn"}!`, icon: Sun };
+  }
+
+  if (hour >= 18 && hour < 22) {
+    return { text: `Chào buổi tối, ${name || "bạn"}!`, icon: Sunset };
+  }
+
+  return { text: `Đêm muộn rồi, ${name || "bạn"}!`, icon: Moon };
+}
 
 const AccountBar = forwardRef(function AccountBar(props, ref) {
-  const {
-    titleLoggedOut = "Lưu đơn và nhận thông báo",
-    descLoggedOut = "Đăng nhập để sử nhận thông báo.",
-  } = props;
+  const { hideComponent = false, showHello = false } = props;
+  const { isMobileView } = useDeviceInfo();
   const message = useAntMessage();
   const user = useUser();
   const { installPrompt, setInstallPrompt, isAppInstalled, markAppInstalled } =
@@ -60,6 +94,20 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
     dismissedNotificationPromptUserId !== user.uid &&
     shouldShowNotificationPrompt,
   );
+
+  const [currentHour, setCurrentHour] = useState(() => new Date().getHours());
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const signingOutRef = useRef(false);
+
+  useEffect(() => {
+    const updateTime = () => {
+      setCurrentHour(new Date().getHours());
+    };
+
+    const interval = setInterval(updateTime, 60 * 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   useImperativeHandle(ref, () => ({
     openLogin: () => setLoginModalOpen(true),
@@ -147,19 +195,28 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
   }
 
   async function handleSignOut() {
+    if (signingOutRef.current) return;
+
+    signingOutRef.current = true;
     setSigningOut(true);
+    setDropdownOpen(true);
+
     try {
       const tokenRevoked = await disableNotification(user.uid);
+
       if (!tokenRevoked) {
         message.warning(
           "Đã đăng xuất thiết bị khỏi nhận thông báo, nhưng chưa thu hồi được token cục bộ",
         );
       }
+
       await signOut(auth);
       setSettingsOpen(false);
+      setDropdownOpen(false);
     } catch (error) {
       message.error(error.message || "Không thể đăng xuất");
     } finally {
+      signingOutRef.current = false;
       setSigningOut(false);
     }
   }
@@ -188,59 +245,118 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
 
   return (
     <>
-      <div className="tracker-account-card">
-        {authLoading ? (
-          <div className="tracker-account-loading">
-            <Spin />
-          </div>
-        ) : user ? (
-          <>
+      {showHello &&
+        (() => {
+          const greeting = getGreeting(currentHour, user?.displayName);
+          const GreetingIcon = greeting.icon;
+
+          return (
+            <div className="account-greeting">
+              <GreetingIcon size={18} strokeWidth={1.8} />
+              <span>{greeting.text}</span>
+            </div>
+          );
+        })()}
+      {!hideComponent && (
+        <div className="tracker-account-card">
+          {authLoading ? (
+            <div className="tracker-account-loading">
+              <Spin />
+            </div>
+          ) : user ? (
+            <>
+              <Dropdown
+                trigger={["click"]}
+                placement={isMobileView ? "top" : "right"}
+                open={dropdownOpen}
+                onOpenChange={(open) => {
+                  if (!open && signingOutRef.current) return;
+                  setDropdownOpen(open);
+                }}
+                menu={{
+                  items: [
+                    {
+                      key: "account-info",
+                      disabled: true,
+                      label: (
+                        <div className="account-dropdown-info">
+                          <div className="tracker-account-copy">
+                            <div className="tracker-account-name">
+                              <Typography.Text strong>
+                                {user.displayName}
+                              </Typography.Text>
+                              {notificationData === null ? (
+                                notificationData?.error ? (
+                                  <Tag color="red">Không rõ trạng thái</Tag>
+                                ) : (
+                                  <Spin size="small" />
+                                )
+                              ) : (
+                                notificationData?.enabled && (
+                                  <Bell size={16} aria-hidden="true" />
+                                )
+                              )}
+                            </div>
+                            <Typography.Text type="secondary">
+                              {user.email}
+                            </Typography.Text>
+                          </div>
+                        </div>
+                      ),
+                    },
+                    {
+                      key: "settings",
+                      icon: <SettingsIcon size={16} />,
+                      label: "Cài đặt",
+                    },
+                    {
+                      type: "divider",
+                    },
+                    {
+                      key: "logout",
+                      danger: true,
+                      icon: signingOut ? (
+                        <Spin size="small" />
+                      ) : (
+                        <LogOut size={16} />
+                      ),
+                      label: signingOut ? "Đang đăng xuất..." : "Đăng xuất",
+                      disabled: signingOut,
+                    },
+                  ],
+                  onClick: ({ key }) => {
+                    if (key === "settings") {
+                      setSettingsOpen(true);
+                    }
+                    if (key === "logout") {
+                      handleSignOut();
+                    }
+                  },
+                }}
+              >
+                <span className="account-dropdown-trigger">
+                  <Avatar
+                    src={user.photoURL}
+                    icon={<UserRound size={20} />}
+                    size={42}
+                    className="tracker-account-avatar"
+                  />
+                </span>
+              </Dropdown>
+            </>
+          ) : (
             <Avatar
-              src={user.photoURL}
+              icon={<UserRound size={20} />}
               size={42}
               className="tracker-account-avatar"
+              onClick={(e) => {
+                setLoginModalOpen(true);
+              }}
+              style={{ cursor: "pointer" }}
             />
-            <div className="tracker-account-copy">
-              <div className="tracker-account-name">
-                <Typography.Text strong>{user.displayName}</Typography.Text>
-                {notificationData === null ? (
-                  notificationData?.error ? (
-                    <Tag color="red">Không rõ trạng thái</Tag>
-                  ) : (
-                    <Spin size="small" />
-                  )
-                ) : (
-                  notificationData?.enabled && (
-                    <Bell size={16} aria-hidden="true" />
-                  )
-                )}
-              </div>
-              <Typography.Text type="secondary">{user.email}</Typography.Text>
-            </div>
-            <Button
-              className="tracker-settings-button"
-              icon={<Settings size={16} aria-hidden="true" />}
-              aria-label="Cài đặt tài khoản"
-              onClick={() => setSettingsOpen(true)}
-            />
-          </>
-        ) : (
-          <>
-            <div className="tracker-account-copy">
-              <Typography.Text strong>{titleLoggedOut}</Typography.Text>
-              <Typography.Text type="secondary">
-                {descLoggedOut}
-              </Typography.Text>
-            </div>
-            <Button
-              className="tracker-login-button"
-              onClick={() => setLoginModalOpen(true)}
-            >
-              Đăng nhập
-            </Button>
-          </>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       <Modal
         title="Space Tool"
@@ -279,7 +395,7 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
         centered
         width={ModalSizes.small}
       >
-        <Space vertical style={{ width: "100%", padding: "16px 0px" }}>
+        <Space vertical style={{ width: "100%", padding: "16px 0px 0px 0px" }}>
           <div>
             <Space
               style={{
@@ -358,7 +474,7 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
               )}
             </div>
           )}
-          <Button
+          {/* <Button
             danger
             block
             icon={<LogOut size={16} aria-hidden="true" />}
@@ -367,7 +483,7 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
             style={{ padding: "20px 0px" }}
           >
             Đăng xuất
-          </Button>
+          </Button> */}
         </Space>
       </Modal>
       <Modal

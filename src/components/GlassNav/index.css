@@ -1,6 +1,6 @@
 .liquid-nav {
     display: flex;
-    gap: 4px;
+    gap: 8px;
 }
 
 .liquid-nav--horizontal {
@@ -9,7 +9,6 @@
 }
 
 .liquid-nav--horizontal .liquid-nav__content {
-    padding: 8px 16px;
 }
 
 .liquid-nav--vertical {
@@ -18,7 +17,6 @@
 }
 
 .liquid-nav--vertical .liquid-nav__content {
-    padding: 16px 2px;
 }
 
 .liquid-nav__item {
@@ -34,6 +32,8 @@
     -webkit-tap-highlight-color: transparent;
     transition: transform 0.18s ease;
     isolation: isolate;
+    height: 50px;
+    width: 50px;
 }
 
 .liquid-nav__capsule {
@@ -51,7 +51,6 @@
     justify-content: center;
     position: relative;
     z-index: 1;
-    pointer-events: none;
     width: fit-content;
 }
 

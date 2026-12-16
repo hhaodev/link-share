@@ -1,5 +1,6 @@
 import { Layout } from "antd";
 import { Boxes, Link2, Package } from "lucide-react";
+import { useDeviceInfo } from "../hooks/useDeviceInfo";
 
 const { Header } = Layout;
 
@@ -9,6 +10,7 @@ const platforms = [
   { value: "packagespace", label: "Package Space", Icon: Boxes },
 ];
 export default function AppHeader({ activeTab }) {
+  const { isMobileView } = useDeviceInfo();
   const activePlatform =
     platforms.find((platform) => platform.value === activeTab) ?? platforms[1];
   const ActiveIcon = activePlatform.Icon;
@@ -20,6 +22,7 @@ export default function AppHeader({ activeTab }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
+        paddingLeft: !isMobileView ? 30 : undefined,
       }}
     >
       <div
