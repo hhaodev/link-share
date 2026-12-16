@@ -44,6 +44,7 @@ import { useDeviceInfo } from "../hooks/useDeviceInfo";
 import { useLocalState } from "../hooks/useLocalState";
 import LoginScreen from "./LoginScreen";
 import NotificationSettings from "./notificationSetting";
+import { ReloadOutlined } from "@ant-design/icons";
 
 function getGreeting(hour, name) {
   if (hour >= 5 && hour < 12) {
@@ -305,6 +306,10 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
     }
   }
 
+  const handleReloadCurrency = () => {
+    window.location.reload();
+  };
+
   return (
     <>
       {showHello &&
@@ -519,26 +524,37 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
               }}
             >
               <Typography.Text strong>Đơn vị tiền tệ</Typography.Text>
-              <Dropdown
-                trigger={["click"]}
-                menu={{
-                  selectable: true,
-                  selectedKeys: [String(currencyUnit)],
-                  items: [
-                    { key: "1", label: "1 ₫" },
-                    { key: "1000", label: "1.000 ₫" },
-                    { key: "1000000", label: "1.000.000 ₫" },
-                  ],
-                  onClick: ({ key }) => handleChangeUnit(Number(key)),
-                }}
-                loading={savingCurrencyUnitSettings || currencyUnit === null}
-              >
+              <div style={{ display: "flex", gap: 4 }}>
                 <Button
                   loading={savingCurrencyUnitSettings || currencyUnit === null}
+                  icon={<ReloadOutlined />}
+                  onClick={() => {
+                    handleReloadCurrency();
+                  }}
+                />
+                <Dropdown
+                  trigger={["click"]}
+                  menu={{
+                    selectable: true,
+                    selectedKeys: [String(currencyUnit)],
+                    items: [
+                      { key: "1", label: "1 ₫" },
+                      { key: "1000", label: "1.000 ₫" },
+                      { key: "1000000", label: "1.000.000 ₫" },
+                    ],
+                    onClick: ({ key }) => handleChangeUnit(Number(key)),
+                  }}
+                  loading={savingCurrencyUnitSettings || currencyUnit === null}
                 >
-                  {currencyUnit?.toLocaleString("vi-VN")} ₫
-                </Button>
-              </Dropdown>
+                  <Button
+                    loading={
+                      savingCurrencyUnitSettings || currencyUnit === null
+                    }
+                  >
+                    {currencyUnit?.toLocaleString("vi-VN")} ₫
+                  </Button>
+                </Dropdown>
+              </div>
             </Space>
             <Typography.Paragraph type="secondary">
               Đơn vị tiền tệ của toàn bộ hệ thống. (Giá tiền * đơn vị)
