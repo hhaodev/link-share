@@ -44,6 +44,8 @@ export default function App() {
     () => new Set([PAGE_COMPONENTS[activeTab] ? activeTab : "packagetracker"]),
   );
 
+  const [currencyUnitGlobal, setCurrencyUnitGlobal] = useState(1);
+
   useEffect(() => {
     if (!PAGE_COMPONENTS[activeTab]) {
       setActiveTab("packagetracker", { replace: true });
@@ -227,6 +229,9 @@ export default function App() {
 
       isIOS,
       shouldShowInstallGuide,
+
+      currencyUnitGlobal,
+      setCurrencyUnitGlobal,
     }),
     [
       activeTab,
@@ -240,6 +245,8 @@ export default function App() {
       markAppInstalled,
       isIOS,
       shouldShowInstallGuide,
+      currencyUnitGlobal,
+      setCurrencyUnitGlobal,
     ],
   );
 

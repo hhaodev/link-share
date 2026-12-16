@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { parsePastedOrders, readXlsxRows } from "../orderImport";
 import { toVND } from "../../../utils/helpers";
 import { ModalSizes } from "../../../contants";
+import { calculateAdditionalCostAdjustment } from "../dashboardConfig";
 
 const previewColumns = [
   {
@@ -37,6 +38,22 @@ const previewColumns = [
     dataIndex: "salePrice",
     render: (value) => toVND(value),
     key: "salePrice",
+  },
+  {
+    title: "Chi phí khác",
+    dataIndex: "salePrice",
+    render: (_, od) => calculateAdditionalCostAdjustment(od),
+    key: "salePrice",
+  },
+  {
+    title: "Người nhận",
+    dataIndex: "recipient",
+    key: "recipient",
+  },
+  {
+    title: "Nơi nhận",
+    dataIndex: "receivedAddress",
+    key: "receivedAddress",
   },
 ];
 
@@ -124,8 +141,8 @@ export default function ImportOrdersModal({ open, saving, onClose, onImport }) {
         <Typography.Paragraph style={{ marginBottom: 0 }}>
           Sao chép các ô trong Excel rồi dán vào đây. Dữ liệu gồm 6 cột theo thứ
           tự: Mã đơn hàng, Mã vận đơn, Sản phẩm, Nhà phân phối, Giá nhập, Giá
-          bán. Có thể dán kèm hàng tiêu đề. Khi nhập tay, ngăn cột bằng dấu |
-          hoặc 2 dấu cách.
+          bán, Chi phí khác, Người nhận, Nơi nhận hàng. Có thể dán kèm hàng tiêu
+          đề. Khi nhập tay, ngăn cột bằng dấu | hoặc 2 dấu cách.
         </Typography.Paragraph>
 
         <Space>
@@ -151,7 +168,7 @@ export default function ImportOrdersModal({ open, saving, onClose, onImport }) {
             setFileError("");
           }}
           size="large"
-          placeholder="Sản phẩm, Nhà phân phối, Giá nhập, Giá bán..."
+          placeholder="Mã đơn hàng, Mã vận đơn, Sản phẩm, Nhà phân phối, Giá nhập, Giá bán, Chi phí khác, Người nhận, Nơi nhận hàng"
           aria-label="Dữ liệu đơn hàng sao chép từ Excel"
           disabled={saving}
         />
@@ -185,7 +202,7 @@ export default function ImportOrdersModal({ open, saving, onClose, onImport }) {
             rowKey={(_, index) => index}
             columns={previewColumns}
             dataSource={parsed.orders}
-            scroll={{ x: "max-content" }}
+            scroll={{ x: "max-content", y: "500px" }}
           />
         )}
       </Space>

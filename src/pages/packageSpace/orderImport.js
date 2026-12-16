@@ -7,6 +7,9 @@ const columns = [
   "distributor",
   "cost",
   "salePrice",
+  "otherFees",
+  "recipient",
+  "receivedAddress",
 ];
 
 const headerAliases = {
@@ -16,6 +19,9 @@ const headerAliases = {
   distributor: ["shop", "nhà phân phối", "nhà cung cấp", "distributor"],
   cost: ["giá nhập", "giá vốn", "vốn", "cost"],
   salePrice: ["giá bán", "giá thu", "sale price"],
+  otherFees: ["chi phí khác", "phí", "otherFees"],
+  recipient: ["người nhận", "order", "recipient"],
+  receivedAddress: ["nơi nhận hàng", "nơi nhận", "receivedAddress"],
 };
 
 function normalizeHeader(value) {
@@ -228,10 +234,17 @@ export function parsePastedOrders(text) {
       ),
       orderStatus: "Đang chuẩn bị",
       paymentStatus: "Chưa thu tiền",
-      otherFees: [],
-      recipient: null,
+      otherFees: valueFor("otherFees")
+        ? [
+            {
+              operator: "-",
+              amount: valueFor("otherFees"),
+            },
+          ]
+        : [],
+      recipient: valueFor("recipient") || null,
       phone: null,
-      receivedAddress: "",
+      receivedAddress: valueFor("receivedAddress") || null,
       orderDate: null,
       receivedDate: null,
     };

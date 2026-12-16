@@ -4,6 +4,7 @@ import {
   Button,
   Dropdown,
   Modal,
+  Select,
   Space,
   Spin,
   Switch,
@@ -67,8 +68,13 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
   const { isMobileView } = useDeviceInfo();
   const message = useAntMessage();
   const user = useUser();
-  const { installPrompt, setInstallPrompt, isAppInstalled, markAppInstalled } =
-    useGlobal();
+  const {
+    installPrompt,
+    setInstallPrompt,
+    isAppInstalled,
+    markAppInstalled,
+    setCurrencyUnitGlobal,
+  } = useGlobal();
   const { authLoading, notificationData, setNotificationsEnabled } =
     useUserContext();
   const [loginModalOpen, setLoginModalOpen] = useState(false);
@@ -81,6 +87,9 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
   const [signingOut, setSigningOut] = useState(false);
   const [showInstallInstructions, setShowInstallInstructions] = useState(false);
   const [trackingSettings, setTrackingSettings] = useState(null);
+  const [currencyUnit, setCurrencyUnit] = useState(null);
+  const [savingCurrencyUnitSettings, setSavingCurrencyUnitSettings] =
+    useState(false);
   const [savingTrackingSettings, setSavingTrackingSettings] = useState(false);
   const [shouldShowNotificationPrompt, setShouldShowNotificationPrompt] =
     useLocalState("shouldShowNotificationPrompt", true);
@@ -125,11 +134,24 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
     }
 
     const userId = user.uid;
-    return onSnapshot(
-      doc(db, "users", userId, "accountSettings", "tracking"),
+
+    const trackingRef = doc(db, "users", userId, "accountSettings", "tracking");
+
+    const currencyRef = doc(
+      db,
+      "users",
+      userId,
+      "accountSettings",
+      "currencyUnitSettings",
+    );
+
+    // Tracking settings
+    const unsubscribeTracking = onSnapshot(
+      trackingRef,
       (snapshot) => {
         const settings = snapshot.data();
         const deleteWhenDone = settings?.deleteWhenDone !== false;
+
         setTrackingSettings({
           userId,
           deleteWhenDone,
@@ -137,18 +159,16 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
         });
 
         if (typeof settings?.deleteWhenDone !== "boolean") {
-          setDoc(
-            doc(db, "users", userId, "accountSettings", "tracking"),
-            { deleteWhenDone: true },
-            { merge: true },
-          ).catch((error) => {
-            console.error("Failed to initialize tracking settings:", error);
-            setTrackingSettings({
-              userId,
-              deleteWhenDone: true,
-              error,
-            });
-          });
+          setDoc(trackingRef, { deleteWhenDone: true }, { merge: true }).catch(
+            (error) => {
+              console.error("Failed to initialize tracking settings:", error);
+              setTrackingSettings({
+                userId,
+                deleteWhenDone: true,
+                error,
+              });
+            },
+          );
         }
       },
       (error) => {
@@ -156,6 +176,33 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
         setTrackingSettings({ userId, deleteWhenDone: false, error });
       },
     );
+
+    // Currency unit settings
+    const unsubscribeCurrency = onSnapshot(
+      currencyRef,
+      (snapshot) => {
+        const settings = snapshot.data();
+        const currencyUnit = settings?.currencyUnit ?? 1;
+
+        setCurrencyUnit(currencyUnit);
+
+        if (typeof settings?.currencyUnit !== "number") {
+          setDoc(currencyRef, { currencyUnit: 1 }, { merge: true }).catch(
+            (error) => {
+              console.error("Failed to initialize currency settings:", error);
+            },
+          );
+        }
+      },
+      (error) => {
+        console.error("Failed to load currency settings:", error);
+      },
+    );
+
+    return () => {
+      unsubscribeTracking();
+      unsubscribeCurrency();
+    };
   }, [user?.uid]);
 
   async function handleDeleteWhenDoneChange(checked) {
@@ -172,6 +219,22 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
       message.error("Không thể lưu cài đặt.");
     } finally {
       setSavingTrackingSettings(false);
+    }
+  }
+  async function handleChangeUnit(int) {
+    setSavingCurrencyUnitSettings(true);
+    try {
+      await setDoc(
+        doc(db, "users", user.uid, "accountSettings", "currencyUnitSettings"),
+        { currencyUnit: int },
+        { merge: true },
+      );
+      message.success("Lưu thành công");
+    } catch (error) {
+      console.error("Failed to update tracking settings:", error);
+      message.error("Không thể lưu cài đặt.");
+    } finally {
+      setSavingCurrencyUnitSettings(false);
     }
   }
 
@@ -447,6 +510,40 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
                 Không thể tải cài đặt theo dõi.
               </Typography.Text>
             )}
+            <Space
+              style={{
+                width: "100%",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 8,
+              }}
+            >
+              <Typography.Text strong>Đơn vị tiền tệ</Typography.Text>
+              <Select
+                options={[
+                  {
+                    label: "1 ₫",
+                    value: 1,
+                  },
+                  {
+                    label: "1.000 ₫",
+                    value: 1000,
+                  },
+                  {
+                    label: "1.000.000 ₫",
+                    value: 1000000,
+                  },
+                ]}
+                value={currencyUnit}
+                onChange={handleChangeUnit}
+                style={{ width: "fit-content" }}
+                loading={savingCurrencyUnitSettings || currencyUnit === null}
+              />
+            </Space>
+            <Typography.Paragraph type="secondary">
+              Đơn vị tiền tệ của toàn bộ hệ thống. (Giá tiền * đơn vị)
+            </Typography.Paragraph>
           </div>
           {!isAppInstalled && (
             <div>

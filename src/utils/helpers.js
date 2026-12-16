@@ -1,5 +1,7 @@
 // ─── Time ─────────────────────────────────────────────────────────────────────
 
+import { useGlobal } from "../contexts/GlobalContext";
+
 export function timeAgo(input) {
   if (!input) return "";
   let date;
@@ -67,7 +69,6 @@ export function isValidUrl(str) {
   }
 }
 
-// Map các subdomain / shortlink về domain gốc để lấy favicon đúng
 const DOMAIN_MAP = {
   "s.shopee.vn": "shopee.vn",
   "shp.ee": "shopee.vn",
@@ -88,9 +89,10 @@ export function getDomain(url) {
 }
 
 export const toVND = (value) => {
+  const { currencyUnitGlobal = 1 } = useGlobal();
   if (typeof value !== "number") return value;
   return new Intl.NumberFormat("vi-VN", {
     style: "currency",
     currency: "VND",
-  }).format(value);
+  }).format(value * currencyUnitGlobal);
 };

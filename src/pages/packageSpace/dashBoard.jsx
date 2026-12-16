@@ -8,6 +8,7 @@ import {
   serverTimestamp,
   setDoc,
   updateDoc,
+  getDoc,
 } from "firebase/firestore";
 import dayjs from "dayjs";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -30,6 +31,7 @@ import PackageTableSharing from "./components/PackageTableSharing";
 import { calculateAdditionalCostAdjustment } from "./dashboardConfig";
 import { matchesCustomOrderFilter } from "./customOrderFilters";
 import { ModalSizes } from "../../contants";
+import { useGlobal } from "../../contexts/GlobalContext";
 
 function isWithinDateRange(value, range) {
   if (!range?.[0] || !range?.[1]) {
@@ -53,6 +55,7 @@ function isWithinDateRange(value, range) {
 export default function DashBoard() {
   const message = useAntMessage();
   const user = useUser();
+  const { setCurrencyUnitGlobal } = useGlobal();
   const [requestedOwnerId, setRequestedOwnerId] = useQueryState(
     "packageOwner",
     "",
@@ -279,6 +282,32 @@ export default function DashBoard() {
     uncollected: toVND(financialTotals.uncollected),
     soldUncollected: toVND(financialTotals.soldUncollected),
   };
+
+  useEffect(() => {
+    if (!activeOwnerId) return;
+    const loadCurrencySettings = async () => {
+      const currencyRef = doc(
+        db,
+        "users",
+        activeOwnerId,
+        "accountSettings",
+        "currencyUnitSettings",
+      );
+      try {
+        const snapshot = await getDoc(currencyRef);
+        const settings = snapshot.data();
+        const currencyUnit =
+          typeof settings?.currencyUnit === "number"
+            ? settings.currencyUnit
+            : 1;
+        setCurrencyUnitGlobal(currencyUnit);
+      } catch (error) {
+        console.error("Failed to load currency settings:", error);
+      }
+    };
+
+    loadCurrencySettings();
+  }, [activeOwnerId]);
 
   function closeAddOrderModal() {
     if (savingOrder) {
