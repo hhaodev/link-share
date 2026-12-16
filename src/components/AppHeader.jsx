@@ -22,7 +22,7 @@ export default function AppHeader({ activeTab }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        paddingLeft: !isMobileView ? 30 : undefined,
+        paddingLeft: !isMobileView ? 25 : undefined,
       }}
     >
       <div
