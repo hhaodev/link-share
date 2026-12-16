@@ -819,7 +819,7 @@
 .package-orders-table .ant-table-container,
 .package-orders-table .ant-table-thead>tr>th,
 .package-orders-table .ant-table-tbody>tr>td {
-  /* background: transparent; */
+  background: transparent;
   color: var(--app-text-primary);
 }
 
@@ -841,8 +841,8 @@
   transform: scale(1.25);
 }
 
-.package-orders-table .ant-table-cell-fix-right {
-  background: var(--app-surface-card);
+.package-orders-table .ant-table-cell-fix-end {
+  background: var(--app-surface-card) !important;
 }
 
 .package-order-tracking,
