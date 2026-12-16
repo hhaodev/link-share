@@ -45,6 +45,7 @@ export default function App() {
   );
 
   const [currencyUnitGlobal, setCurrencyUnitGlobal] = useState(1);
+  const [loadingCurrency, setLoadingCurrency] = useState(true);
 
   useEffect(() => {
     if (!PAGE_COMPONENTS[activeTab]) {
@@ -232,6 +233,8 @@ export default function App() {
 
       currencyUnitGlobal,
       setCurrencyUnitGlobal,
+      loadingCurrency,
+      setLoadingCurrency,
     }),
     [
       activeTab,
@@ -247,6 +250,8 @@ export default function App() {
       shouldShowInstallGuide,
       currencyUnitGlobal,
       setCurrencyUnitGlobal,
+      loadingCurrency,
+      setLoadingCurrency,
     ],
   );
 

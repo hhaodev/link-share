@@ -55,7 +55,7 @@ function isWithinDateRange(value, range) {
 export default function DashBoard() {
   const message = useAntMessage();
   const user = useUser();
-  const { setCurrencyUnitGlobal } = useGlobal();
+  const { setCurrencyUnitGlobal, setLoadingCurrency } = useGlobal();
   const [requestedOwnerId, setRequestedOwnerId] = useQueryState(
     "packageOwner",
     "",
@@ -286,6 +286,7 @@ export default function DashBoard() {
   useEffect(() => {
     if (!activeOwnerId) return;
     const loadCurrencySettings = async () => {
+      setLoadingCurrency(true);
       const currencyRef = doc(
         db,
         "users",
@@ -303,6 +304,8 @@ export default function DashBoard() {
         setCurrencyUnitGlobal(currencyUnit);
       } catch (error) {
         console.error("Failed to load currency settings:", error);
+      } finally {
+        setLoadingCurrency(false);
       }
     };
 

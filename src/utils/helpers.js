@@ -1,6 +1,8 @@
 // ─── Time ─────────────────────────────────────────────────────────────────────
 
+import { Spin } from "antd";
 import { useGlobal } from "../contexts/GlobalContext";
+import React from "react";
 
 export function timeAgo(input) {
   if (!input) return "";
@@ -89,7 +91,10 @@ export function getDomain(url) {
 }
 
 export const toVND = (value) => {
-  const { currencyUnitGlobal = 1 } = useGlobal();
+  const { currencyUnitGlobal = 1, loadingCurrency } = useGlobal();
+  if (loadingCurrency) {
+    return React.createElement(Spin, { size: "small" });
+  }
   if (typeof value !== "number") return value;
   return new Intl.NumberFormat("vi-VN", {
     style: "currency",

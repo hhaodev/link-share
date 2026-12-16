@@ -4,28 +4,26 @@ import {
   Button,
   Dropdown,
   Modal,
-  Select,
   Space,
   Spin,
   Switch,
   Tag,
   Typography,
 } from "antd";
+import { signOut } from "firebase/auth";
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import {
   Bell,
   CircleAlert,
   Download,
   LogOut,
   Moon,
-  Settings,
   SettingsIcon,
   Sun,
   Sunrise,
   Sunset,
   UserRound,
 } from "lucide-react";
-import { signOut } from "firebase/auth";
-import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import {
   forwardRef,
   useEffect,
@@ -33,19 +31,19 @@ import {
   useRef,
   useState,
 } from "react";
-import NotificationSettings from "./notificationSetting";
+import { ModalSizes } from "../contants";
 import { useGlobal } from "../contexts/GlobalContext";
 import { useUser, useUserContext } from "../contexts/UserContext";
 import { auth, db } from "../firebase";
-import useAntMessage from "../hooks/useAntMessage";
 import {
   disableNotification,
   enableNotification,
 } from "../firebase/notification";
+import useAntMessage from "../hooks/useAntMessage";
+import { useDeviceInfo } from "../hooks/useDeviceInfo";
 import { useLocalState } from "../hooks/useLocalState";
 import LoginScreen from "./LoginScreen";
-import { ModalSizes } from "../contants";
-import { useDeviceInfo } from "../hooks/useDeviceInfo";
+import NotificationSettings from "./notificationSetting";
 
 function getGreeting(hour, name) {
   if (hour >= 5 && hour < 12) {
@@ -74,6 +72,7 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
     isAppInstalled,
     markAppInstalled,
     setCurrencyUnitGlobal,
+    setLoadingCurrency,
   } = useGlobal();
   const { authLoading, notificationData, setNotificationsEnabled } =
     useUserContext();
@@ -520,26 +519,26 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
               }}
             >
               <Typography.Text strong>Đơn vị tiền tệ</Typography.Text>
-              <Select
-                options={[
-                  {
-                    label: "1 ₫",
-                    value: 1,
-                  },
-                  {
-                    label: "1.000 ₫",
-                    value: 1000,
-                  },
-                  {
-                    label: "1.000.000 ₫",
-                    value: 1000000,
-                  },
-                ]}
-                value={currencyUnit}
-                onChange={handleChangeUnit}
-                style={{ width: "fit-content" }}
+              <Dropdown
+                trigger={["click"]}
+                menu={{
+                  selectable: true,
+                  selectedKeys: [String(currencyUnit)],
+                  items: [
+                    { key: "1", label: "1 ₫" },
+                    { key: "1000", label: "1.000 ₫" },
+                    { key: "1000000", label: "1.000.000 ₫" },
+                  ],
+                  onClick: ({ key }) => handleChangeUnit(Number(key)),
+                }}
                 loading={savingCurrencyUnitSettings || currencyUnit === null}
-              />
+              >
+                <Button
+                  loading={savingCurrencyUnitSettings || currencyUnit === null}
+                >
+                  {currencyUnit?.toLocaleString("vi-VN")} ₫
+                </Button>
+              </Dropdown>
             </Space>
             <Typography.Paragraph type="secondary">
               Đơn vị tiền tệ của toàn bộ hệ thống. (Giá tiền * đơn vị)

@@ -32,6 +32,8 @@ import {
   calculateAdditionalCostAdjustment,
   getAdditionalCosts,
   orderStatusColors,
+  orderStatusOptions,
+  paymentStatusOptions,
 } from "../dashboardConfig";
 import { buildOrdersXlsx, mapOrdersForExport } from "../exportOrdersXlsx";
 import ColumnConfigFilter from "./ColumnConfigFilter";
@@ -39,6 +41,7 @@ import CustomOrderFilterDrawer from "./CustomOrderFilterDrawer";
 import DeleteOrderModal from "./DeleteOrderModal";
 import OrderDetailDrawer from "./OrderDetailDrawer";
 import OrderFilterPanel from "./OrderFilterPanel";
+import InlineOrderStatus from "./InlineOrderStatus";
 
 function OrderActions({ order, onEdit, onShare, onDelete }) {
   return (
@@ -228,35 +231,28 @@ const orderColumns = [
     title: "Trạng thái đơn hàng",
     dataIndex: "orderStatus",
     key: "orderStatus",
-    render: (status) =>
-      status && (
-        <Tag
-          style={{
-            color: "#fff",
-            backgroundColor: orderStatusColors[status] || "#595959",
-            borderColor: orderStatusColors[status] || "#595959",
-          }}
-        >
-          {status}
-        </Tag>
-      ),
+    render: (_, order, __, readOnly) => (
+      <InlineOrderStatus
+        order={order}
+        field="orderStatus"
+        options={orderStatusOptions}
+        colors={orderStatusColors}
+        readOnly={readOnly}
+      />
+    ),
   },
   {
     title: "Trạng thái thu tiền",
     dataIndex: "paymentStatus",
     key: "paymentStatus",
-    render: (status) =>
-      status && (
-        <Tag
-          style={{
-            color: "#fff",
-            backgroundColor: status === "Đã thu tiền" ? "#15803d" : "#b91c1c",
-            borderColor: status === "Đã thu tiền" ? "#15803d" : "#b91c1c",
-          }}
-        >
-          {status}
-        </Tag>
-      ),
+    render: (_, order, __, readOnly) => (
+      <InlineOrderStatus
+        order={order}
+        field="paymentStatus"
+        options={paymentStatusOptions}
+        readOnly={readOnly}
+      />
+    ),
   },
   {
     title: "Người nhận & SĐT",
@@ -693,7 +689,12 @@ export default function OrderList({
         />
       ),
     },
-    ...orderColumns.slice(1),
+    ...orderColumns.slice(1).map((column) => ({
+      ...column,
+      render: column.render
+        ? (value, order, index) => column.render(value, order, index, readOnly)
+        : undefined,
+    })),
     {
       key: "actions",
       width: 30,
@@ -934,9 +935,24 @@ export default function OrderList({
             onClick: (event) => {
               event.preventDefault();
               event.stopPropagation();
+
               if (
                 event.target.closest(
-                  "button, a, input, textarea, select, [role='button'], [role='menuitem'], .ant-dropdown, .ant-popover",
+                  [
+                    "button",
+                    "a",
+                    "input",
+                    "textarea",
+                    "select",
+                    "[role='button']",
+                    "[role='menuitem']",
+                    ".ant-select",
+                    ".ant-select-dropdown",
+                    ".ant-dropdown",
+                    ".ant-popover",
+                    ".ant-picker",
+                    ".ant-modal",
+                  ].join(","),
                 )
               ) {
                 return;
