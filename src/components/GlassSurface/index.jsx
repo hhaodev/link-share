@@ -115,14 +115,12 @@ const readEngine = () => {
   const agent = navigator.userAgent;
   const webkit =
     /AppleWebKit/.test(agent) && !/Chrome|Chromium|Edg\//.test(agent);
-  const backdrop =
-    !webkit &&
-    !/Firefox\//.test(agent) &&
-    (() => {
-      const probe = document.createElement("div");
-      probe.style.backdropFilter = "url(#glass)";
-      return probe.style.backdropFilter !== "";
-    })();
+  let backdrop = false;
+  if (!/Firefox\//.test(agent)) {
+    const probe = document.createElement("div");
+    probe.style.backdropFilter = "url(#glass)";
+    backdrop = probe.style.backdropFilter !== "";
+  }
   const mirror =
     typeof CSSStyleSheet === "function" &&
     "replaceSync" in CSSStyleSheet.prototype &&
@@ -1451,18 +1449,13 @@ const GlassSurface = ({
       ? "frosted"
       : wantsWebgl && !webglFailed
         ? "webgl"
-        : engine.webkit
-          ? canMirror
-            ? "mirror"
-            : "frosted"
-          : renderer === "mirror" && canMirror
-            ? "mirror"
-            : engine.backdrop && renderer !== "mirror"
-              ? "svg"
-              : canMirror
-                ? "mirror"
-                : "frosted";
-
+        : renderer === "mirror" && canMirror
+          ? "mirror"
+          : engine.backdrop && renderer !== "mirror"
+            ? "svg"
+            : canMirror
+              ? "mirror"
+              : "frosted";
   const webgl = mode === "webgl";
   const mirror = mode === "mirror";
   const refractive = mode === "svg";
@@ -1521,10 +1514,7 @@ const GlassSurface = ({
     const map = mirror ? folded : mapUrl;
     const image = feImageRef.current;
     const element = containerRef.current;
-    if (image && map) {
-      image.setAttribute("href", map);
-      image.setAttributeNS("http://www.w3.org/1999/xlink", "xlink:href", map);
-    }
+    if (image && map) image.setAttribute("href", map);
     if (image) {
       image.setAttribute(
         "width",

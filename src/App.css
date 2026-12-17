@@ -162,7 +162,7 @@
   height: 76px;
   padding: 0;
   border-bottom: 1px solid var(--app-border-subtle);
-  background: var(--app-bg);
+  background: var(--app-surface-card);
 }
 
 .app-header-inner {
