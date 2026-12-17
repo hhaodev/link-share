@@ -50,6 +50,10 @@ function getDeviceInfo() {
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
+  const isMacOS = /Macintosh|Mac OS X/i.test(navigator.userAgent) && !isIOS;
+
+  const isAppleDevice = isIOS || isMacOS;
+
   const isAndroid = /Android/i.test(navigator.userAgent);
 
   return {
@@ -72,7 +76,9 @@ function getDeviceInfo() {
     isLandscape: !isPortrait,
 
     // Operating system
+    isAppleDevice,
     isIOS,
+    isMacOS,
     isAndroid,
 
     isStandaloneApp,

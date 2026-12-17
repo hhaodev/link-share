@@ -11,6 +11,7 @@
     --sr-on-action: #ffffff;
     --sr-collapse: 200ms;
     --sr-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    background: transparent;
 
     position: relative;
     height: var(--sr-h);
@@ -38,13 +39,14 @@
     height: var(--sr-h);
     border-radius: var(--sr-r);
     overflow: hidden;
-    background: var(--sr-row);
+    background: var(--app-surface-card);
 }
 
 .swipe-row__rail {
     position: absolute;
     inset: 0;
-    background: var(--sr-drawer);
+    /* background: var(--sr-drawer); */
+    /* background: transparent; */
 }
 
 .swipe-row__action {
@@ -146,7 +148,7 @@
     height: 100%;
     width: 100%;
     padding: 0 16px;
-    background: var(--app-surface-card);
+    background: transparent;
     color: var(--sr-text);
     touch-action: pan-y;
     -webkit-touch-callout: none;

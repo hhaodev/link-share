@@ -7,8 +7,8 @@
 :root {
   --app-bg: #090a11;
   --app-surface-raised: #0c0f11;
-  --app-surface-panel: #12131cbc;
-  --app-surface-card: #12131cbc;
+  --app-surface-panel: #12131c9e;
+  --app-surface-card: #12131c9e;
   --app-surface-subtle: rgba(255, 255, 255, 0.018);
   --app-surface-soft: rgba(255, 255, 255, 0.035);
   --app-surface-hover: rgba(255, 255, 255, 0.06);
@@ -28,7 +28,7 @@
   --app-radius-panel: 16px;
   --app-scrollbar-thumb: rgba(255, 255, 255, 0.28);
   --app-scrollbar-thumb-hover: rgba(255, 255, 255, 0.45);
-  --app-surface-selected-0: #aa3bff4e;
+  --app-surface-selected-0: #aa3bffa7;
 }
 
 body {

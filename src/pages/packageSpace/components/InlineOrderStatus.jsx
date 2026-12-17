@@ -6,6 +6,7 @@ import dayjs from "dayjs";
 import { db } from "../../../firebase";
 import { useUser } from "../../../contexts/UserContext";
 import useAntdOverlay from "../../../hooks/useAntOverlay";
+import { Pencil, PenIcon } from "lucide-react";
 
 export default function InlineOrderStatus({
   order,
@@ -82,18 +83,16 @@ export default function InlineOrderStatus({
           onChange={handleChange}
         />
 
-        <Tooltip title="Hủy">
-          <Button
-            type="text"
-            size="large"
-            icon={<CloseOutlined />}
-            disabled={saving}
-            onClick={() => {
-              setCurrentValue(order[field]);
-              setEditing(false);
-            }}
-          />
-        </Tooltip>
+        <Button
+          type="text"
+          size="large"
+          icon={<CloseOutlined />}
+          disabled={saving}
+          onClick={() => {
+            setCurrentValue(order[field]);
+            setEditing(false);
+          }}
+        />
       </Space>
     );
   }
@@ -124,14 +123,12 @@ export default function InlineOrderStatus({
       )}
 
       {!readOnly && (
-        <Tooltip title="Chỉnh sửa trạng thái">
-          <Button
-            type="text"
-            size="large"
-            icon={<EditOutlined />}
-            onClick={() => setEditing(true)}
-          />
-        </Tooltip>
+        <Button
+          type="text"
+          size="large"
+          icon={<Pencil size={14} />}
+          onClick={() => setEditing(true)}
+        />
       )}
     </Space>
   );

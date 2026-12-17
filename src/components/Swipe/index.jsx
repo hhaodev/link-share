@@ -71,7 +71,7 @@ export default function SwipeRow({
   snapBounce = 0.2,
   resistance = 0.55,
   collapseMs = 200,
-  commitAt = 0.5,
+  commitAt = 0.35,
   fullSwipe = true,
   disabled = false,
   open: openProp,

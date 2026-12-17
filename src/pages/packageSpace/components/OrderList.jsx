@@ -4,12 +4,12 @@ import {
   Dropdown,
   Empty,
   Input,
-  Spin,
   Space,
+  Spin,
   Table,
-  Tag,
   Typography,
 } from "antd";
+import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import {
   ArrowDown,
   ArrowUp,
@@ -21,9 +21,7 @@ import {
   Sheet,
   Trash2,
   Upload,
-  X,
 } from "lucide-react";
-import { doc, onSnapshot, setDoc } from "firebase/firestore";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { db } from "../../../firebase";
 import useAntMessage from "../../../hooks/useAntMessage";
@@ -39,9 +37,9 @@ import { buildOrdersXlsx, mapOrdersForExport } from "../exportOrdersXlsx";
 import ColumnConfigFilter from "./ColumnConfigFilter";
 import CustomOrderFilterDrawer from "./CustomOrderFilterDrawer";
 import DeleteOrderModal from "./DeleteOrderModal";
+import InlineOrderStatus from "./InlineOrderStatus";
 import OrderDetailDrawer from "./OrderDetailDrawer";
 import OrderFilterPanel from "./OrderFilterPanel";
-import InlineOrderStatus from "./InlineOrderStatus";
 
 function OrderActions({ order, onEdit, onShare, onDelete }) {
   return (
@@ -859,7 +857,7 @@ export default function OrderList({
                       key: "delete",
                       label: "Xóa tag",
                       danger: true,
-                      icon: <X size={14} aria-hidden="true" />,
+                      icon: <Trash2 size={14} aria-hidden="true" />,
                       onClick: () => removeCustomFilterTag(tag),
                     },
                   ],

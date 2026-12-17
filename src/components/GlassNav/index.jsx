@@ -79,8 +79,10 @@ export default function LiquidGlassNav({
     };
   }, [activeTab, layout, isMobileView]);
 
+  const Wrapper = GlassSurface;
+
   return (
-    <GlassSurface>
+    <Wrapper>
       <nav ref={navRef} className={`liquid-nav liquid-nav--${layout}`}>
         {indicator && (
           <motion.span
@@ -119,7 +121,7 @@ export default function LiquidGlassNav({
               onClick={() => onTabChange(tab.key)}
             >
               <span className="liquid-nav__content">
-                <Icon size={24} />
+                <Icon size={26} />
                 {isMobileView && (
                   <span className="liquid-nav__label">{tab.label}</span>
                 )}
@@ -134,6 +136,6 @@ export default function LiquidGlassNav({
           </span>
         </div>
       </nav>
-    </GlassSurface>
+    </Wrapper>
   );
 }
