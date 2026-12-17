@@ -113,14 +113,14 @@ const resolveBackdrop = (backdrop) => {
 
 const readEngine = () => {
   const agent = navigator.userAgent;
-  const webkit =
-    /AppleWebKit/.test(agent) && !/Chrome|Chromium|Edg\//.test(agent);
+  const webkit = true;
+  // /AppleWebKit/.test(agent) && !/Chrome|Chromium|Edg\//.test(agent);
   let backdrop = false;
-  if (!/Firefox\//.test(agent)) {
-    const probe = document.createElement("div");
-    probe.style.backdropFilter = "url(#glass)";
-    backdrop = probe.style.backdropFilter !== "";
-  }
+  // if (!/Firefox\//.test(agent)) {
+  const probe = document.createElement("div");
+  probe.style.backdropFilter = "url(#glass)";
+  backdrop = probe.style.backdropFilter !== "";
+  // }
   const mirror =
     typeof CSSStyleSheet === "function" &&
     "replaceSync" in CSSStyleSheet.prototype &&
