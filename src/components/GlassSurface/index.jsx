@@ -116,7 +116,7 @@ const readEngine = () => {
   const webkit =
     /AppleWebKit/.test(agent) && !/Chrome|Chromium|Edg\//.test(agent);
   let backdrop = false;
-  if (!webkit && !/Firefox\//.test(agent)) {
+  if (!/Firefox\//.test(agent)) {
     const probe = document.createElement("div");
     probe.style.backdropFilter = "url(#glass)";
     backdrop = probe.style.backdropFilter !== "";
