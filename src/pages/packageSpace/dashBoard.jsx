@@ -11,7 +11,7 @@ import {
   getDoc,
 } from "firebase/firestore";
 import dayjs from "dayjs";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AccountBar from "../../components/AccountBar";
 import { useUser } from "../../contexts/UserContext";
 import { db } from "../../firebase";
@@ -283,18 +283,21 @@ export default function DashBoard() {
     soldUncollected: toVND(financialTotals.soldUncollected),
   };
 
-  useEffect(() => {
-    if (!activeOwnerId) return;
-    const loadCurrencySettings = async () => {
+  const loadCurrencySettings = useCallback(
+    async ({ ownerId = activeOwnerId, globalOnly = false } = {}) => {
+      if (!ownerId) return;
+      if (globalOnly && (!user?.uid || activeOwnerId !== user.uid)) {
+        return;
+      }
       setLoadingCurrency(true);
-      const currencyRef = doc(
-        db,
-        "users",
-        activeOwnerId,
-        "accountSettings",
-        "currencyUnitSettings",
-      );
       try {
+        const currencyRef = doc(
+          db,
+          "users",
+          ownerId,
+          "accountSettings",
+          "currencyUnitSettings",
+        );
         const snapshot = await getDoc(currencyRef);
         const settings = snapshot.data();
         const currencyUnit =
@@ -302,15 +305,35 @@ export default function DashBoard() {
             ? settings.currencyUnit
             : 1;
         setCurrencyUnitGlobal(currencyUnit);
+        return currencyUnit;
       } catch (error) {
         console.error("Failed to load currency settings:", error);
       } finally {
         setLoadingCurrency(false);
       }
+    },
+    [activeOwnerId, user?.uid, setLoadingCurrency, setCurrencyUnitGlobal],
+  );
+
+  useEffect(() => {
+    const handleReloadCurrency = () => {
+      loadCurrencySettings({ globalOnly: true });
     };
 
+    window.addEventListener("reload-currency-global", handleReloadCurrency);
+
+    return () => {
+      window.removeEventListener(
+        "reload-currency-global",
+        handleReloadCurrency,
+      );
+    };
+  }, [loadCurrencySettings]);
+
+  useEffect(() => {
+    if (!activeOwnerId) return;
     loadCurrencySettings();
-  }, [activeOwnerId]);
+  }, [activeOwnerId, loadCurrencySettings]);
 
   function closeAddOrderModal() {
     if (savingOrder) {

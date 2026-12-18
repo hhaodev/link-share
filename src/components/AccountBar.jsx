@@ -229,6 +229,7 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
         { currencyUnit: int },
         { merge: true },
       );
+      handleReloadCurrency();
       message.success("Lưu thành công");
     } catch (error) {
       console.error("Failed to update tracking settings:", error);
@@ -307,7 +308,7 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
   }
 
   const handleReloadCurrency = () => {
-    window.location.reload();
+    window.dispatchEvent(new Event("reload-currency-global"));
   };
 
   return (
@@ -524,37 +525,31 @@ const AccountBar = forwardRef(function AccountBar(props, ref) {
               }}
             >
               <Typography.Text strong>Đơn vị tiền tệ</Typography.Text>
-              <div style={{ display: "flex", gap: 4 }}>
+
+              <Dropdown
+                placement="bottomRight"
+                trigger={["click"]}
+                menu={{
+                  selectable: true,
+                  selectedKeys: [String(currencyUnit)],
+                  items: [
+                    { key: "1", label: "1 ₫" },
+                    { key: "1000", label: "1.000 ₫" },
+                    { key: "1000000", label: "1.000.000 ₫" },
+                  ],
+                  onClick: ({ key }) => handleChangeUnit(Number(key)),
+                }}
+                loading={savingCurrencyUnitSettings || currencyUnit === null}
+              >
                 <Button
-                  loading={savingCurrencyUnitSettings || currencyUnit === null}
-                  icon={<ReloadOutlined />}
-                  onClick={() => {
-                    handleReloadCurrency();
-                  }}
-                />
-                <Dropdown
-                  trigger={["click"]}
-                  menu={{
-                    selectable: true,
-                    selectedKeys: [String(currencyUnit)],
-                    items: [
-                      { key: "1", label: "1 ₫" },
-                      { key: "1000", label: "1.000 ₫" },
-                      { key: "1000000", label: "1.000.000 ₫" },
-                    ],
-                    onClick: ({ key }) => handleChangeUnit(Number(key)),
+                  style={{
+                    height: 24.3,
                   }}
                   loading={savingCurrencyUnitSettings || currencyUnit === null}
                 >
-                  <Button
-                    loading={
-                      savingCurrencyUnitSettings || currencyUnit === null
-                    }
-                  >
-                    {currencyUnit?.toLocaleString("vi-VN")} ₫
-                  </Button>
-                </Dropdown>
-              </div>
+                  {currencyUnit?.toLocaleString("vi-VN")} ₫
+                </Button>
+              </Dropdown>
             </Space>
             <Typography.Paragraph type="secondary">
               Đơn vị tiền tệ của toàn bộ hệ thống. (Giá tiền * đơn vị)
